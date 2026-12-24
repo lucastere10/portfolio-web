@@ -1,29 +1,30 @@
+import { cn } from "@/lib/utils";
+
 type MetricCardProps = {
   label: string;
   value: string;
   tone?: "neutral" | "good" | "warning" | "critical";
 };
 
-const toneClassMap: Record<NonNullable<MetricCardProps["tone"]>, string> = {
-  neutral: "border-border bg-background",
-  good: "border-emerald-500/35 bg-emerald-500/10",
-  warning: "border-amber-500/35 bg-amber-500/10",
-  critical: "border-red-500/35 bg-red-500/10 anim-alert-flash",
-};
-
+/** One simulated reading. The colour only repeats what the value says. */
 export function MetricCard({
   label,
   value,
   tone = "neutral",
 }: MetricCardProps) {
   return (
-    <div
-      className={`rounded-lg border p-3 ${toneClassMap[tone]} anim-metric-pop`}
-    >
-      <p className="text-mono text-[10px] tracking-[0.14em] uppercase text-muted-foreground">
-        {label}
+    <div className="border-t border-border pt-2">
+      <p className="label">{label}</p>
+      <p
+        key={value}
+        className={cn(
+          "anim-metric-pop text-xl font-semibold tabular-nums",
+          tone === "warning" && "text-[var(--status-warn)]",
+          tone === "critical" && "text-destructive",
+        )}
+      >
+        {value}
       </p>
-      <p className="text-2xl font-semibold mt-1 text-foreground">{value}</p>
     </div>
   );
 }

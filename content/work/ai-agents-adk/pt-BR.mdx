@@ -1,26 +1,27 @@
 ---
-name: AI Agents com ADK
-tagline: Agentes inteligentes integrados ao ecossistema GCP via MCP Toolbox
-impact: Agentes autônomos integrando Jira, Looker e BigQuery via MCP Toolbox, implantados no Cloud Run com Vertex AI.
-context: A equipe precisava de agentes inteligentes que pudessem consultar dados de negócio em Jira, Looker e BigQuery de forma autônoma, sem expor APIs internas diretamente ao modelo.
+name: "Agentes de IA com ADK"
+shortName: "Agentes com ADK"
+tagline: "Agentes que consultam Jira, Looker e BigQuery sem expor as APIs internas ao modelo."
+impact: "Agentes que respondem a perguntas de negócio consultando Jira, Looker e BigQuery. O MCP Toolbox controla o acesso, e tudo roda no Cloud Run com Vertex AI."
+context: "A equipe queria perguntar em texto e receber dados de negócio que estavam no Jira, no Looker e no BigQuery. O agente precisava consultar essas fontes sozinho, sem que o modelo tivesse acesso direto às APIs internas."
 challenges:
-  - Orquestrar múltiplas ferramentas (Jira, Looker, BigQuery) de forma confiável sem que o agente entrasse em loops
-  - Garantir segurança no acesso a dados sensíveis via MCP Toolbox no ambiente GCP
-  - Gerenciar contexto e memória em conversas longas sem ultrapassar limites de tokens
-  - Deploy no Cloud Run com cold start aceitável para uso interativo
+  - "Coordenar três ferramentas sem que o agente entrasse em loop"
+  - "Proteger o acesso a dados sensíveis no Google Cloud"
+  - "Manter conversas longas dentro do limite de tokens"
+  - "Rodar no Cloud Run sem que a primeira resposta demorasse demais (cold start)"
 decisions:
-  - title: ADK + MCP Toolbox como camada de integração
-    reasoning: O ADK (Agent Development Kit) do Google oferece abstrações nativas para orquestração de agentes no ecossistema Vertex AI. O MCP Toolbox permite expor ferramentas de negócio de forma padronizada sem acoplamento direto ao modelo.
-  - title: Cloud Run para deploy serverless
-    reasoning: Escala zero para instruções infrequentes, integração nativa com Vertex AI e IAM do GCP, sem overhead de gestão de infraestrutura.
-  - title: BigQuery como fonte primária de dados analíticos
-    reasoning: Elimina a necessidade de uma camada de cache separada. O agente consulta diretamente BigQuery via SQL gerado, com resultados paginados para caber no contexto.
-tradeoffs: O MCP Toolbox adiciona uma camada de indireção que aumenta a latência em ~200ms por chamada de ferramenta. Aceitável para casos de uso conversacionais, mas não para pipelines de alta frequência.
-implementation: Cada agente é um Cloud Run service com configuração de ferramentas em YAML. O MCP Toolbox gerencia autenticação e exposição das APIs de Jira e Looker. O orquestrador em Python usa o ADK para decidir qual ferramenta invocar com base no contexto da conversa.
+  - title: "ADK para o agente, MCP Toolbox para as ferramentas"
+    reasoning: "O ADK, do Google, já traz a orquestração de agentes e funciona com o Vertex AI. O MCP Toolbox oferece as ferramentas de um jeito padronizado, sem amarrá-las ao modelo."
+  - title: "Cloud Run para publicar"
+    reasoning: "Desliga sozinho quando ninguém usa, já se integra ao Vertex AI e ao controle de acesso do Google Cloud e não tem servidor para administrar."
+  - title: "BigQuery consultado direto"
+    reasoning: "O agente gera o SQL e consulta o BigQuery sem uma camada de cache no meio. Os resultados vêm paginados para caber no contexto."
+tradeoffs: "Passar pelo MCP Toolbox soma cerca de 200 ms a cada chamada de ferramenta. Em uma conversa, isso é aceitável. Em um pipeline de alta frequência, não seria."
+implementation: "Cada agente é um serviço no Cloud Run, com as ferramentas configuradas em YAML. O MCP Toolbox cuida da autenticação e dá acesso às APIs do Jira e do Looker. O orquestrador, em Python, usa o ADK para escolher a ferramenta a partir do contexto da conversa."
 learnings:
-  - Descrever ferramentas com exemplos concretos de quando não usá-las reduz chamadas desnecessárias em ~40%
-  - Separar agentes por domínio (dados vs. projeto vs. relatório) é mais robusto do que um agente genérico com muitas ferramentas
-  - Logs estruturados de cada decisão do agente são essenciais para debugging em produção
+  - "Mostrar ao modelo, com exemplos, quando não usar uma ferramenta reduz as chamadas desnecessárias em cerca de 40%"
+  - "Agentes separados por assunto (dados, projetos, relatórios) são mais confiáveis do que um agente genérico com muitas ferramentas"
+  - "Sem um log estruturado de cada decisão do agente, não dá para investigar um problema em produção"
 metrics:
   - label: Ferramentas integradas
     value: "3"
@@ -28,4 +29,20 @@ metrics:
     value: "~1.8s"
   - label: Plataforma de deploy
     value: Cloud Run / GCP
+diagram:
+  description: "A pessoa conversa com um orquestrador em Python feito com ADK. O orquestrador usa um modelo no Vertex AI para decidir qual ferramenta chamar. Toda chamada passa pelo MCP Toolbox, que autentica e dá acesso a Jira, Looker e BigQuery."
+  highlight: "Em destaque, o MCP Toolbox: ele autentica e expõe as ferramentas, e o modelo nunca acessa as APIs internas diretamente."
+  nodes:
+    user: { label: "Usuário", detail: "pergunta em texto" }
+    agent: { label: "Orquestrador", detail: "Python e ADK" }
+    model: { label: "Vertex AI", detail: "modelo" }
+    toolbox: { label: "MCP Toolbox", detail: "autentica e expõe as ferramentas" }
+    jira: { label: "Jira", detail: "projetos" }
+    looker: { label: "Looker", detail: "relatórios" }
+    bigquery: { label: "BigQuery", detail: "dados via SQL" }
+  trace:
+    - "Exemplo: alguém pergunta “quais chamados críticos abriram esta semana?”"
+    - "O orquestrador interpreta o pedido com o modelo e escolhe a ferramenta."
+    - "O MCP Toolbox autentica a chamada e consulta o Jira."
+    - "O orquestrador resume o resultado e responde na conversa."
 ---

@@ -1,0 +1,52 @@
+{
+  "start": "work/ai-agents-adk",
+  "lines": [
+    {
+      "id": "agents",
+      "stops": [
+        "projects/portfolio-agent",
+        "work/ai-delivery-workspace",
+        "work/ai-agents-adk",
+        "labs/mcp-explorer",
+        "labs/multi-agent-explorer"
+      ]
+    },
+    {
+      "id": "payments",
+      "stops": [
+        "work/payment-integration-platform",
+        "work/gpos-payment-system",
+        "labs/retry-failure-simulator"
+      ]
+    },
+    {
+      "id": "products",
+      "stops": [
+        "projects/passanota",
+        "projects/drop",
+        "projects/astra",
+        "projects/quark"
+      ]
+    },
+    {
+      "id": "data",
+      "stops": [
+        "work/computer-vision-analytics",
+        "labs/ml-pipeline-simulator",
+        "work/budget-diarization-platform",
+        "labs/dag-explorer",
+        "labs/data-drift-demo"
+      ]
+    },
+    {
+      "id": "backend",
+      "stops": [
+        "labs/event-processing-pipeline",
+        "work/transactional-email-microservice",
+        "work/service-licensing-system",
+        "labs/cloud-architecture-explorer",
+        "labs/autoscaling-simulator"
+      ]
+    }
+  ]
+}

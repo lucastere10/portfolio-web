@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { MetricCard } from "@/components/labs/metric-card";
 import { NarrativeProgress } from "@/components/labs/narrative-progress";
 import {
@@ -9,11 +10,13 @@ import {
 } from "@/components/labs/scenario-presets";
 import { useLabAnalytics } from "@/components/labs/use-lab-analytics";
 import type { LabDefinition } from "@/content/schemas";
+import { cn } from "@/lib/utils";
 
 export function DataDriftDemo({ lab }: { lab: LabDefinition }) {
   const [preset, setPreset] = useState<ScenarioPreset>("happy");
   const [drift, setDrift] = useState(25);
   const track = useLabAnalytics(lab.slug);
+  const t = useTranslations("labDemo.drift");
 
   const metrics = useMemo(() => {
     const accuracy = Math.max(45, 96 - drift * 0.5);
@@ -24,7 +27,7 @@ export function DataDriftDemo({ lab }: { lab: LabDefinition }) {
   }, [drift]);
 
   const retrain = drift > 55;
-  const stage = retrain ? 3 : drift > 35 ? 2 : 1;
+  const stage = retrain ? 3 : drift > 45 ? 2 : drift > 25 ? 1 : 0;
 
   function applyPreset(nextPreset: ScenarioPreset) {
     setPreset(nextPreset);
@@ -42,11 +45,11 @@ export function DataDriftDemo({ lab }: { lab: LabDefinition }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="lab-demo m-each">
       <ScenarioPresetBar value={preset} onChange={applyPreset} />
-      <div className="rounded-lg border border-border bg-background/90 p-4">
-        <label htmlFor="drift" className="text-sm font-medium block mb-3">
-          Distribution drift level: <span className="text-mono">{drift}%</span>
+      <div className="lab-controls">
+        <label htmlFor="drift" className="mb-2 block font-semibold">
+          {t("level", { value: drift })}
         </label>
         <input
           id="drift"
@@ -60,38 +63,34 @@ export function DataDriftDemo({ lab }: { lab: LabDefinition }) {
             setDrift(nextDrift);
             track("drift_change", `${Math.round(nextDrift / 10) * 10}`);
           }}
-          className="w-full"
+          className="w-full accent-[var(--brand)]"
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3">
         <MetricCard
-          label="Accuracy"
+          label={t("accuracy")}
           value={`${metrics.accuracy.toFixed(1)}%`}
           tone={metrics.accuracy < 70 ? "critical" : "good"}
         />
         <MetricCard
-          label="Precision"
+          label={t("precision")}
           value={`${metrics.precision.toFixed(1)}%`}
           tone={metrics.precision < 70 ? "critical" : "good"}
         />
         <MetricCard
-          label="Recall"
+          label={t("recall")}
           value={`${metrics.recall.toFixed(1)}%`}
           tone={metrics.recall < 70 ? "critical" : "good"}
         />
       </div>
 
-      <div
-        className={`rounded-lg border p-3 ${retrain ? "border-red-500/35 bg-red-500/10 anim-alert-flash" : "border-border bg-background/70"}`}
+      <p
+        role="status"
+        className={cn("max-w-[72ch] text-lg", retrain && "text-destructive")}
       >
-        <p className="text-mono text-[10px] tracking-[0.14em] uppercase text-muted-foreground mb-1">
-          Model health verdict
-        </p>
-        <p className="text-sm font-medium">
-          {retrain ? "Retraining Required" : "Model still stable"}
-        </p>
-      </div>
+        {retrain ? t("retrain") : t("stable")}
+      </p>
 
       <NarrativeProgress
         items={lab.narrative}

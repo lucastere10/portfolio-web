@@ -50,7 +50,9 @@ export function useAgentHealth() {
       pollStartedAt.current = startedAt;
 
       if (Date.now() - startedAt >= MAX_POLL_WINDOW_MS) {
-        setStatus((current) => (current === "starting" ? "unreachable" : current));
+        setStatus((current) =>
+          current === "starting" ? "unreachable" : current,
+        );
         setError("Agent warmup timed out");
         return;
       }
@@ -60,7 +62,7 @@ export function useAgentHealth() {
       pollIndex.current += 1;
       timeoutRef.current = setTimeout(runCheck, delay);
     },
-    [clearPollTimeout]
+    [clearPollTimeout],
   );
 
   useEffect(() => {
@@ -112,58 +114,4 @@ export function useAgentHealth() {
     isReady: status === "ok",
     error,
   };
-}
-
-export type PipelineStatusDisplay = {
-  dotColor: string;
-  dotPulse: boolean;
-  badgeLabel: string;
-  badgeColor: string;
-  badgeBorderColor: string;
-  badgeBackgroundColor: string;
-};
-
-export function getPipelineStatusDisplay(
-  status: AgentHealthStatus
-): PipelineStatusDisplay {
-  switch (status) {
-    case "ok":
-      return {
-        dotColor: "var(--status-green)",
-        dotPulse: true,
-        badgeLabel: "ACTIVE",
-        badgeColor: "var(--status-green)",
-        badgeBorderColor: "oklch(0.72 0.18 145 / 0.30)",
-        badgeBackgroundColor: "oklch(0.72 0.18 145 / 0.10)",
-      };
-    case "starting":
-      return {
-        dotColor: "var(--status-amber)",
-        dotPulse: true,
-        badgeLabel: "WARMING",
-        badgeColor: "var(--status-amber)",
-        badgeBorderColor: "oklch(0.72 0.145 75 / 0.35)",
-        badgeBackgroundColor: "oklch(0.72 0.145 75 / 0.12)",
-      };
-    case "degraded":
-      return {
-        dotColor: "var(--status-amber)",
-        dotPulse: false,
-        badgeLabel: "DEGRADED",
-        badgeColor: "var(--status-amber)",
-        badgeBorderColor: "oklch(0.72 0.145 75 / 0.35)",
-        badgeBackgroundColor: "oklch(0.72 0.145 75 / 0.12)",
-      };
-    case "error":
-    case "unreachable":
-    default:
-      return {
-        dotColor: "var(--status-offline)",
-        dotPulse: false,
-        badgeLabel: "OFFLINE",
-        badgeColor: "var(--status-offline)",
-        badgeBorderColor: "oklch(0.55 0.02 85 / 0.35)",
-        badgeBackgroundColor: "oklch(0.55 0.02 85 / 0.12)",
-      };
-  }
 }

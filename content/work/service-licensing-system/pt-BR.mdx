@@ -1,20 +1,37 @@
 ---
-name: Sistema de Licenciamento de Serviços
-tagline: Ativação por token, gestão de permissões e CRUDs administrativos
-impact: Sistema de licenciamento com ativação por token, controle de permissões granular e painel administrativo completo.
-context: O produto precisava controlar acesso a funcionalidades por plano de licença, com ativação auto-serviço e gestão administrativa centralizada.
+name: "Licenciamento de serviços"
+shortName: "Licenciamento"
+tagline: "Ativação por token de uso único e permissões por plano."
+impact: "Controla o acesso às funcionalidades de cada plano, com ativação feita pelo próprio cliente e gestão central das licenças."
+context: "O produto precisava liberar funcionalidades conforme o plano contratado. O cliente devia ativar a licença sozinho, e a equipe, administrar todas em um lugar só."
 challenges:
-  - Modelar permissões granulares por funcionalidade sem explodir a complexidade do schema
-  - Fluxo de ativação por token com expiração e invalidação única
-  - Painel administrativo com CRUDs completos sem framework de admin pré-fabricado
+  - "Controlar a permissão de cada funcionalidade sem complicar demais o banco"
+  - "Criar tokens de ativação que expiram e só funcionam uma vez"
+  - "Fazer um painel administrativo completo sem usar um framework pronto"
 decisions:
-  - title: Tokens de ativação de uso único
-    reasoning: Tokens gerados no ato da venda, hasheados no banco, válidos por N dias. Após uso são marcados como consumidos. Evita reuso e é simples de auditar.
-  - title: Permissões bit-flag em vez de tabela de junction
-    reasoning: Volume de permissões é fixo e pequeno (<64). Bit-flag simplifica queries de verificação e reduz joins.
-tradeoffs: Bit-flag torna a adição de novas permissões mais rígida. Aceito dado que o conjunto de funcionalidades é estável e pequeno.
-implementation: .NET 8 + EF Core + PostgreSQL. Tokens com hash SHA-256 + salt. JWT para sessões autenticadas com claims de permissão. Controllers REST com autorização baseada em policy.
+  - title: "Token de ativação de uso único"
+    reasoning: "O token é gerado na venda, guardado como hash e vale por um número definido de dias. Depois de usado, fica marcado e não funciona de novo. Também é simples de auditar."
+  - title: "Permissões em bit flags"
+    reasoning: "São poucas permissões, menos de 64, e o número é fixo. Bit flags deixam a verificação mais simples e reduzem os joins que uma tabela de junção pediria."
+tradeoffs: "Com bit flags, criar uma permissão nova é mais trabalhoso. É aceitável porque as funcionalidades são poucas e mudam pouco."
+implementation: "API em .NET 8 com EF Core e PostgreSQL. Os tokens usam hash SHA-256 com salt. A sessão é um JWT que leva as permissões, e os endpoints REST autorizam por policy."
 learnings:
-  - Nunca armazenar token em texto plano. Mesmo tokens de ativação devem ser hasheados
-  - Audit log em tabela separada para cada mutação de permissão é imprescindível para suporte
+  - "Token nunca fica em texto puro, nem o de ativação"
+  - "Um log separado com cada mudança de permissão é indispensável para o suporte"
+diagram:
+  description: "A venda gera um token de ativação de uso único, guardado apenas como hash. A API em .NET valida e consome o token, lê as permissões no PostgreSQL e abre uma sessão JWT com essas permissões. O painel administrativo gerencia licenças, e cada mudança de permissão fica no log de auditoria."
+  highlight: "Em destaque, o token de uso único: ele expira, só funciona uma vez e nunca é guardado em texto puro."
+  nodes:
+    sale: { label: "Venda", detail: "gera o token" }
+    token: { label: "Token de uso único", detail: "guardado como hash" }
+    api: { label: "API de ativação", detail: ".NET 8 e EF Core" }
+    session: { label: "Sessão JWT", detail: "permissões nas claims" }
+    admin: { label: "Painel admin", detail: "gestão de licenças" }
+    db: { label: "PostgreSQL", detail: "permissões em bit flags" }
+    audit: { label: "Auditoria", detail: "mudanças de permissão" }
+  trace:
+    - "A venda gera um token de ativação, guardado apenas como hash."
+    - "O cliente usa o token, e a API confere se ele ainda vale e o consome."
+    - "Com as permissões do plano, a API abre uma sessão JWT."
+    - "Quando alguém muda uma permissão no painel, a mudança fica na auditoria."
 ---

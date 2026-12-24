@@ -1,26 +1,41 @@
 ---
-name: AI Delivery Workspace
-tagline: Methodology-driven project workspace with AI-assisted document generation
-impact: "SPA that operationalizes delivery methodology: projects, iterations, versioned artifacts, and async AI document pipelines with dependency-aware generation and in-browser editing."
-context: "The team needed a workspace to run software-delivery methodology end to end: manage projects and iterations, collect input artifacts, generate PRDs and downstream deliverables with AI assistance, track approval status, and edit or compare document versions without leaving the browser."
+name: "AI delivery workspace"
+shortName: "Delivery workspace"
+tagline: "One place to run projects, where AI writes the documents in the right order."
+impact: "Brings projects, iterations and versioned documents into one application. AI generates each document in the background, and only after the documents before it are validated."
+context: "The team needed one place to follow its delivery methodology: organize projects and iterations, collect the input files, generate PRDs and other documents with the help of AI, track approvals and compare versions without leaving the browser."
 challenges:
-  - Orchestrating long-running document generation without blocking the UI
-  - Enforcing dependency order between document types so generation quality does not degrade
-  - Supporting rich in-browser editing and version compare for markdown and structured backlogs
-  - Authenticating a public SPA against an OIDC identity provider while calling BaaS APIs and automation webhooks
+  - "Generating long documents without freezing the screen"
+  - "Respecting the order between documents, so quality does not drop"
+  - "Editing and comparing versions in the browser, for both markdown texts and backlogs"
+  - "Authenticating a public frontend through OIDC while also calling the backend and the automation webhooks"
 decisions:
-  - title: BaaS for CRUD and file storage, automation platform for AI generation
-    reasoning: Edge functions and object storage handle projects, iterations, and artifact files. Document generation posts structured payloads to automation webhooks that read from storage and write results back, keeping the SPA thin and pipelines swappable.
-  - title: Artifact dependency matrix before generation
-    reasoning: Downstream artifacts require validated upstream documents. A typed dependency matrix blocks generation until references exist, improving output quality and reducing wasted pipeline runs.
-  - title: TipTap editors plus Myers diff for version compare
-    reasoning: TipTap covers markdown/HTML editing with paste sanitization; a custom Myers/LCS diff powers side-by-side version compare for large documents without shipping a heavy third-party stack.
-  - title: Async generation UX with polling
-    reasoning: Long workflows cannot return synchronously. A generation context plus polling refreshes artifact status lists until processing completes or fails.
-tradeoffs: Coupling to external automation workflows means pipeline changes can break the SPA contract. That is mitigated with typed payloads and env-specific webhook bases. Polling is simpler than websockets but adds request noise on long jobs. Embedding an OIDC client secret in a SPA is a security smell; password-grant convenience traded for a weaker public-client model that should move to a proper public OIDC flow.
-implementation: React/Vite SPA with protected routes, project tables, ideation workspace, drag-drop uploads to object storage, TipTap and hierarchical backlog editors, version compare, and multi-env CI/CD serving via nginx with health probes.
+  - title: "Supabase for the data, n8n for generation"
+    reasoning: "Supabase stores projects, iterations and files. Generation runs in n8n workflows, which read the files and save the result. The frontend stays light, and the workflows can be swapped."
+  - title: "Dependency matrix before generating"
+    reasoning: "A document is only generated when the ones it is based on have already been validated. That improves the result and avoids wasted runs."
+  - title: "TipTap editor and a custom comparison"
+    reasoning: "TipTap edits markdown and HTML and cleans up what is pasted from outside. The side-by-side comparison uses the Myers algorithm and handles large documents without a heavy library."
+  - title: "Generation in the background"
+    reasoning: "The workflows take time, so the screen does not wait for the response. It checks the progress until generation finishes or fails."
+tradeoffs: "Because generation depends on external workflows, a change in them can break the frontend. Messages with a defined format and one webhook address per environment reduce that risk. Checking the progress is simpler than using websockets, but it creates many requests on long tasks."
+implementation: "A React and Vite application with protected routes, project tables, an ideation area, drag-and-drop upload, text and backlog editors, and version comparison. It is served by nginx, with health checks, and deployed through CI/CD to more than one environment."
 learnings:
-  - Validated upstream references materially improve AI document quality versus generating from raw uploads alone
-  - Legacy type aliases are needed when artifact slugs evolve across partial deploys
-  - Paste contamination from form boundaries must be stripped before documents land in the editor
+  - "Starting from validated documents improves the result a lot, compared with generating from the raw files alone"
+  - "When a document type changes its name, the old name has to keep working until the update reaches every part"
+  - "Text pasted from elsewhere brings hidden formatting, which has to go before it enters the editor"
+diagram:
+  description: "The React workspace asks for a document to be generated. The dependency matrix only lets the request through if the documents it builds on already exist and are validated. The automation pipeline reads files from storage, calls the AI model and writes the result back, while the workspace polls for status."
+  highlight: "Highlighted, the dependency matrix: no document is generated before the documents it builds on are validated."
+  nodes:
+    app: { label: "Workspace", detail: "React and TipTap" }
+    gate: { label: "Dependency matrix", detail: "allows or blocks" }
+    pipeline: { label: "Pipeline", detail: "n8n, async" }
+    model: { label: "AI model", detail: "writes the document" }
+    storage: { label: "Supabase", detail: "files and versions" }
+  trace:
+    - "Someone asks for a document, and the matrix checks that the earlier ones are validated."
+    - "If one is missing, the request stops there. If not, it goes on in the background."
+    - "The pipeline reads the files, calls the model and saves the generated document."
+    - "The workspace follows the status and opens the new version for editing."
 ---

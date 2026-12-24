@@ -2,7 +2,10 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { refreshAnalyticsSnapshot } from "@/lib/analytics/insights-actions";
-import type { LabsAnalyticsEvent, LabsAnalyticsSnapshot } from "@/lib/analytics/labs-analytics";
+import type {
+  LabsAnalyticsEvent,
+  LabsAnalyticsSnapshot,
+} from "@/lib/analytics/labs-analytics";
 
 type PeriodFilter = "1h" | "24h" | "7d";
 
@@ -88,14 +91,11 @@ export function LabsInsightsPanel({
   }
 
   return (
-    <div className="px-6 py-20 content-width-wide">
-      <div className="content-width-wide flex flex-col gap-6">
+    <div className="page py-14">
+      <div className="flex flex-col gap-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <span className="section-label">Labs Analytics</span>
-            <h1 className="font-display font-bold text-4xl tracking-tight mt-3">
-              Interaction Insights
-            </h1>
+            <h1 className="title-1">Interaction Insights</h1>
             <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mt-3">
               Server-side analytics tracking real visitor interactions across
               Labs demos. Full event history is persisted in Cloud Logging.
@@ -106,7 +106,7 @@ export function LabsInsightsPanel({
               type="button"
               onClick={exportCsv}
               disabled={filtered.length === 0}
-              className="rounded-md border border-(--gold-border) bg-(--gold-dim) px-3 py-2 text-sm hover:opacity-85 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn btn-secondary"
             >
               Export CSV
             </button>
@@ -114,7 +114,7 @@ export function LabsInsightsPanel({
               type="button"
               onClick={() => void refresh()}
               disabled={loading}
-              className="rounded-md border border-border px-3 py-2 text-sm hover:bg-muted transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn btn-secondary"
             >
               {loading ? "Loading…" : "Refresh"}
             </button>
@@ -122,9 +122,7 @@ export function LabsInsightsPanel({
         </div>
 
         <div className="rounded-lg border border-border bg-background/85 p-3">
-          <p className="text-mono text-[10px] tracking-[0.14em] uppercase text-muted-foreground mb-2">
-            Time window
-          </p>
+          <p className="label mb-2">Time window</p>
           <div className="flex flex-wrap gap-2">
             {PERIOD_OPTIONS.map((option) => (
               <button
@@ -133,7 +131,7 @@ export function LabsInsightsPanel({
                 onClick={() => setPeriod(option.value)}
                 className={`rounded-md border px-3 py-1.5 text-sm transition-colors cursor-pointer ${
                   period === option.value
-                    ? "border-(--gold-border) bg-(--gold-dim) text-foreground"
+                    ? "border-brand-line bg-brand-soft text-foreground"
                     : "border-border text-muted-foreground hover:text-foreground hover:border-foreground"
                 }`}
               >
@@ -145,23 +143,17 @@ export function LabsInsightsPanel({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="rounded-lg border border-border p-4 bg-background/90">
-            <p className="text-mono text-[10px] tracking-[0.14em] uppercase text-muted-foreground">
-              Total events
-            </p>
+            <p className="label">Total events</p>
             <p className="text-3xl font-semibold mt-1">{filtered.length}</p>
           </div>
           <div className="rounded-lg border border-border p-4 bg-background/90">
-            <p className="text-mono text-[10px] tracking-[0.14em] uppercase text-muted-foreground">
-              Tracked labs
-            </p>
+            <p className="label">Tracked labs</p>
             <p className="text-3xl font-semibold mt-1">
               {filteredTopLabs.length}
             </p>
           </div>
           <div className="rounded-lg border border-border p-4 bg-background/90">
-            <p className="text-mono text-[10px] tracking-[0.14em] uppercase text-muted-foreground">
-              Updated
-            </p>
+            <p className="label">Updated</p>
             <p className="text-sm font-medium mt-2">
               {new Date(snapshot.updatedAt).toLocaleString()}
             </p>
@@ -169,16 +161,18 @@ export function LabsInsightsPanel({
         </div>
 
         <div className="rounded-lg border border-border bg-background/80 px-4 py-3">
-          <p className="text-mono text-[10px] tracking-[0.14em] uppercase text-muted-foreground mb-1">
-            Data scope
-          </p>
+          <p className="label mb-1">Data scope</p>
           <p className="text-sm text-muted-foreground">
             Shows events from the current server instance. Complete history is
             available in{" "}
-            <span className="text-foreground font-medium">GCP Cloud Logging</span>{" "}
+            <span className="text-foreground font-medium">
+              GCP Cloud Logging
+            </span>{" "}
             filtered by{" "}
             <code className="text-xs bg-muted px-1 py-0.5 rounded">
-              {'jsonPayload.event="site_interaction" OR jsonPayload.event="page_view"'}
+              {
+                'jsonPayload.event="site_interaction" OR jsonPayload.event="page_view"'
+              }
             </code>
             . Export to BigQuery via{" "}
             <code className="text-xs bg-muted px-1 py-0.5 rounded">
@@ -211,9 +205,7 @@ export function LabsInsightsPanel({
                       className="flex items-center justify-between gap-3 text-sm"
                     >
                       <span className="text-foreground">{item.labSlug}</span>
-                      <span className="text-mono text-xs text-muted-foreground">
-                        {item.count}
-                      </span>
+                      <span className="label">{item.count}</span>
                     </li>
                   ))}
                 </ul>
@@ -228,9 +220,7 @@ export function LabsInsightsPanel({
                       className="flex items-center justify-between gap-3 text-sm"
                     >
                       <span className="text-foreground">{item.action}</span>
-                      <span className="text-mono text-xs text-muted-foreground">
-                        {item.count}
-                      </span>
+                      <span className="label">{item.count}</span>
                     </li>
                   ))}
                 </ul>

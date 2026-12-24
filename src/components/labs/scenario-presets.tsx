@@ -1,5 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+
 export type ScenarioPreset = "happy" | "degraded" | "outage";
 
 type ScenarioPresetBarProps = {
@@ -7,26 +10,7 @@ type ScenarioPresetBarProps = {
   onChange: (preset: ScenarioPreset) => void;
 };
 
-const PRESET_META: Record<
-  ScenarioPreset,
-  { label: string; hint: string; className: string }
-> = {
-  happy: {
-    label: "Happy path",
-    hint: "Nominal conditions",
-    className: "border-emerald-500/35 bg-emerald-500/10",
-  },
-  degraded: {
-    label: "Degraded",
-    hint: "Partial failures",
-    className: "border-amber-500/35 bg-amber-500/10",
-  },
-  outage: {
-    label: "Outage",
-    hint: "Severe disruption",
-    className: "border-red-500/35 bg-red-500/10",
-  },
-};
+const PRESETS: ScenarioPreset[] = ["happy", "degraded", "outage"];
 
 export const SCENARIO_FACTORS: Record<
   ScenarioPreset,
@@ -41,30 +25,28 @@ export function ScenarioPresetBar({
   value,
   onChange,
 }: Readonly<ScenarioPresetBarProps>) {
-  return (
-    <div className="rounded-lg border border-border bg-background/90 p-2.5">
-      <p className="text-mono text-[10px] tracking-[0.14em] uppercase text-muted-foreground mb-2">
-        Scenario preset
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {(Object.keys(PRESET_META) as ScenarioPreset[]).map((preset) => {
-          const selected = value === preset;
-          const meta = PRESET_META[preset];
+  const t = useTranslations("labDemo");
 
-          return (
-            <button
-              key={preset}
-              type="button"
-              onClick={() => onChange(preset)}
-              className={`rounded-md border px-3 py-1.5 text-left transition-all cursor-pointer ${selected ? `${meta.className} anim-flow-pulse` : "border-border bg-background"}`}
-            >
-              <p className="text-sm font-medium leading-none">{meta.label}</p>
-              <p className="text-xs text-muted-foreground mt-1 leading-none">
-                {meta.hint}
-              </p>
-            </button>
-          );
-        })}
+  return (
+    <div role="group" aria-label={t("scenario")} className="lab-scenario">
+      <p className="label mb-1.5">{t("scenario")}</p>
+      <div className="inline-flex flex-wrap gap-1 rounded-lg bg-secondary p-1">
+        {PRESETS.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            aria-pressed={value === preset}
+            onClick={() => onChange(preset)}
+            className={cn(
+              "min-h-10 cursor-pointer rounded-md px-4 text-[0.9375rem] font-medium transition-colors",
+              value === preset
+                ? "bg-background text-foreground"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {t(`presets.${preset}`)}
+          </button>
+        ))}
       </div>
     </div>
   );

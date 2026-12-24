@@ -5,7 +5,6 @@ import path from "node:path";
 import matter from "gray-matter";
 import { DEFAULT_CONTENT_LOCALE, type Locale } from "@/content/locales";
 import {
-  LAB_DOMAIN_ORDER,
   labDefinitionSchema,
   labLocaleSchema,
   labMetaSchema,
@@ -14,7 +13,6 @@ import {
 } from "@/content/schemas";
 
 export type { LabDefinition, LabDomain };
-export { LAB_DOMAIN_ORDER };
 
 const LABS_CONTENT_DIR = path.join(process.cwd(), "content", "labs");
 
@@ -50,9 +48,7 @@ function readLocaleFrontmatter(slug: string, locale: Locale) {
 function loadLabEntry(slug: string, locale: Locale): LabDefinition {
   const meta = readMeta(slug);
   if (meta.slug !== slug) {
-    throw new Error(
-      `Slug mismatch for ${slug}: meta.json has "${meta.slug}"`,
-    );
+    throw new Error(`Slug mismatch for ${slug}: meta.json has "${meta.slug}"`);
   }
   const localeData = readLocaleFrontmatter(slug, locale);
   return labDefinitionSchema.parse({
@@ -76,18 +72,6 @@ export function getLabBySlug(
   const dir = path.join(LABS_CONTENT_DIR, slug);
   if (!fs.existsSync(dir)) return undefined;
   return loadLabEntry(slug, locale);
-}
-
-export function getLabsByDomain(
-  locale: Locale = DEFAULT_CONTENT_LOCALE,
-): { domain: LabDomain; labs: LabDefinition[] }[] {
-  const labs = getAllLabs(locale);
-  return LAB_DOMAIN_ORDER.map((domain) => ({
-    domain,
-    labs: labs
-      .filter((lab) => lab.domain === domain)
-      .sort((a, b) => a.order - b.order),
-  }));
 }
 
 export function getLabSlugs(): string[] {

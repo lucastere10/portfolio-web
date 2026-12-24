@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ControlBar } from "@/components/labs/control-bar";
 import { useStepPlayback } from "@/components/labs/demo-utils";
 import { FlowChain } from "@/components/labs/flow-chain";
@@ -14,27 +15,15 @@ import {
 import { useLabAnalytics } from "@/components/labs/use-lab-analytics";
 import type { LabDefinition } from "@/content/schemas";
 
-const traditional = [
-  "Understand task",
-  "Manual routing",
-  "Sequential execution",
-  "Manual synthesis",
-  "Deliver result",
-];
-const agentic = [
-  "Planner agent",
-  "Task delegation",
-  "Parallel tool use",
-  "Critic verification",
-  "Final response",
-];
+const STEP_COUNT = 5;
 
 export function MultiAgentExplorerDemo({ lab }: { lab: LabDefinition }) {
   const [preset, setPreset] = useState<ScenarioPreset>("happy");
   const track = useLabAnalytics(lab.slug);
+  const t = useTranslations("labDemo.multi");
   const factors = SCENARIO_FACTORS[preset];
   const { step, running, run, pause, reset } = useStepPlayback(
-    agentic.length,
+    STEP_COUNT,
     Math.round(1000 / factors.speed),
   );
 
@@ -42,8 +31,11 @@ export function MultiAgentExplorerDemo({ lab }: { lab: LabDefinition }) {
     const traditionalLead = Math.max(0, step - (preset === "happy" ? 1 : 0));
     return {
       traditionalLead,
-      speedGain: `${Math.max(8, Math.round(step * 18 * factors.speed))}% faster`,
-      parallelism: `${Math.max(1, Math.round(Math.min(1 + step, 5) * factors.reliability))} active threads`,
+      speedGain: Math.max(8, Math.round(step * 18 * factors.speed)),
+      parallelism: Math.max(
+        1,
+        Math.round(Math.min(1 + step, STEP_COUNT) * factors.reliability),
+      ),
     };
   }, [factors.reliability, factors.speed, preset, step]);
 
@@ -53,7 +45,7 @@ export function MultiAgentExplorerDemo({ lab }: { lab: LabDefinition }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="lab-demo m-each">
       <ScenarioPresetBar value={preset} onChange={handlePresetChange} />
       <ControlBar
         isRunning={running}
@@ -69,39 +61,41 @@ export function MultiAgentExplorerDemo({ lab }: { lab: LabDefinition }) {
           track("control_reset", preset);
           reset();
         }}
-        runLabel="Compare workflows"
+        runLabel={t("run")}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="rounded-lg border border-border p-4 bg-background/80">
-          <h3 className="font-semibold mb-3">Traditional Workflow</h3>
+      <div className="grid gap-10 sm:grid-cols-2 xl:grid-cols-3">
+        <section>
+          <h2 className="title-3 mb-3">{t("traditional")}</h2>
           <FlowChain
-            steps={traditional}
+            steps={t.raw("traditionalSteps") as string[]}
             activeIndex={comparison.traditionalLead}
           />
         </section>
-        <section className="rounded-lg border border-(--gold-border) p-4 bg-(--gold-dim)">
-          <h3 className="font-semibold mb-3">Agentic Workflow</h3>
-          <FlowChain steps={agentic} activeIndex={step} />
+        <section>
+          <h2 className="title-3 mb-3">{t("agentic")}</h2>
+          <FlowChain
+            steps={t.raw("agenticSteps") as string[]}
+            activeIndex={step}
+          />
         </section>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <MetricCard
-          label="Execution pace"
-          value={comparison.speedGain}
-          tone="good"
-        />
-        <MetricCard
-          label="Parallelism"
-          value={comparison.parallelism}
-          tone="good"
-        />
-        <MetricCard
-          label="Validation confidence"
-          value={`${Math.max(44, Math.round((82 + step * 3) * factors.reliability))}%`}
-          tone={step > 2 ? "good" : "neutral"}
-        />
+        <div className="grid content-start gap-x-6 gap-y-5 sm:col-span-2 sm:grid-cols-3 xl:col-span-1 xl:grid-cols-1">
+          <MetricCard
+            label={t("pace")}
+            value={t("faster", { value: comparison.speedGain })}
+            tone="good"
+          />
+          <MetricCard
+            label={t("parallelism")}
+            value={t("tasks", { value: comparison.parallelism })}
+            tone="good"
+          />
+          <MetricCard
+            label={t("confidence")}
+            value={`${Math.max(44, Math.round((82 + step * 3) * factors.reliability))}%`}
+            tone={step > 2 ? "good" : "neutral"}
+          />
+        </div>
       </div>
 
       <NarrativeProgress

@@ -10,5 +10,31 @@
     "MCP Toolbox"
   ],
   "featured": true,
-  "order": 1
+  "order": 1,
+  "diagram": {
+    "key": "toolbox",
+    "nodes": [
+      { "id": "user", "col": 0, "row": 1 },
+      { "id": "agent", "col": 1, "row": 1 },
+      { "id": "model", "col": 1, "row": 0 },
+      { "id": "toolbox", "col": 2, "row": 0, "rowSpan": 3 },
+      { "id": "jira", "col": 3, "row": 0 },
+      { "id": "looker", "col": 3, "row": 1 },
+      { "id": "bigquery", "col": 3, "row": 2 }
+    ],
+    "edges": [
+      { "from": "user", "to": "agent", "both": true },
+      { "from": "agent", "to": "model", "both": true },
+      { "from": "agent", "to": "toolbox", "both": true },
+      { "from": "toolbox", "to": "jira", "both": true },
+      { "from": "toolbox", "to": "looker", "both": true },
+      { "from": "toolbox", "to": "bigquery", "both": true }
+    ],
+    "trace": [
+      ["user", "agent"],
+      ["agent", "model"],
+      ["agent", "toolbox", "jira"],
+      ["user", "agent"]
+    ]
+  }
 }

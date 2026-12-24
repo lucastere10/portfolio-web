@@ -1,20 +1,37 @@
 ---
-name: Computer Vision Analytics
-tagline: People counting and dwell time for operational metrics
-impact: Computer vision pipeline for people counting and dwell time analysis generating real-time operational metrics.
-context: Operations needed to understand people flow in physical spaces to optimize staffing and service scale.
+name: "People flow with computer vision"
+shortName: "People flow"
+tagline: "People counting and dwell time from camera footage."
+impact: "Turns camera footage into people counts and dwell time, so operations can plan staffing and resources."
+context: "Operations needed to understand the flow of people in physical spaces to plan service staff and resources."
 challenges:
-  - Detecting and tracking people with acceptable accuracy on limited hardware
-  - Calculating dwell time even with partial camera occlusion
-  - Aggregating real-time metrics without overloading the database
+  - "Detecting and following people with acceptable accuracy on limited hardware"
+  - "Measuring dwell time even when a person is partially hidden"
+  - "Calculating the metrics in real time without overloading the database"
 decisions:
-  - title: YOLO for detection + IoU-based tracker
-    reasoning: YOLO offers adequate speed for real-time processing. IoU-based tracker is simple and robust enough for low-occlusion scenarios.
-  - title: In-memory aggregation with periodic flush
-    reasoning: Writing to the database every frame would be impractical. Accumulates in memory and persists in 1-minute windows.
-tradeoffs: Data loss on crash between flushes. Acceptable given that operational metrics have tolerance for point-in-time data loss.
-implementation: OpenCV + YOLO pipeline running in a dedicated process. FastAPI exposing aggregated metrics. Dashboard with flow charts by hour.
+  - title: "YOLO to detect, IoU to follow"
+    reasoning: "YOLO is fast enough for real time. To link the same person from one frame to the next, measuring the overlap (IoU) is simple and works well when few people are hidden."
+  - title: "Add up in memory, save by the minute"
+    reasoning: "Writing to the database on every frame would not be feasible. The system accumulates the numbers in memory and saves them in 1-minute windows."
+tradeoffs: "If the process crashes between two writes, the data from that interval is lost. For operational metrics, an occasional loss like that is acceptable."
+implementation: "A dedicated process runs OpenCV and YOLO. A FastAPI service delivers the aggregated metrics, and the dashboard shows the flow of each hour in charts."
 learnings:
-  - Calibrating the entry/exit counting line requires on-site testing in the physical space
-  - Lighting varies greatly throughout the day. Histogram normalization improves detection consistency
+  - "The line that counts entries and exits is only well calibrated after testing on site"
+  - "Light changes a lot during the day. Normalizing the image histogram makes detection more stable"
+diagram:
+  description: "Camera frames go through people detection with OpenCV and YOLO, then IoU tracking. Counts are aggregated in memory and written to PostgreSQL in batches. A FastAPI service delivers the metrics to the dashboard."
+  highlight: "Highlighted, in-memory aggregation: writing on every frame would not be viable, so the database only gets a summary of each period."
+  nodes:
+    camera: { label: "Camera", detail: "live video" }
+    detect: { label: "Detection", detail: "OpenCV and YOLO" }
+    track: { label: "Tracking", detail: "by IoU" }
+    aggregate: { label: "Aggregation", detail: "in memory" }
+    db: { label: "PostgreSQL", detail: "batched writes" }
+    api: { label: "API", detail: "FastAPI" }
+    dashboard: { label: "Dashboard", detail: "flow per hour" }
+  trace:
+    - "The camera sends video, and YOLO detects the people in each frame."
+    - "Tracking links the same person from one frame to the next."
+    - "Counts build up in memory and go to the database in batches."
+    - "The API delivers the metrics, and the dashboard shows the flow of each hour."
 ---

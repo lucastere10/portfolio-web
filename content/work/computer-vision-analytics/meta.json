@@ -1,13 +1,80 @@
 {
   "slug": "computer-vision-analytics",
   "domain": "Computer Vision",
-  "stack": [
-    "Python",
-    "OpenCV",
-    "YOLO",
-    "PostgreSQL",
-    "FastAPI"
-  ],
+  "stack": ["Python", "OpenCV", "YOLO", "PostgreSQL", "FastAPI"],
   "featured": false,
-  "order": 5
+  "order": 5,
+  "diagram": {
+    "key": "aggregate",
+    "nodes": [
+      {
+        "id": "camera",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "detect",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "track",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "aggregate",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "db",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "api",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "dashboard",
+        "col": 1,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "camera",
+        "to": "detect"
+      },
+      {
+        "from": "detect",
+        "to": "track"
+      },
+      {
+        "from": "track",
+        "to": "aggregate"
+      },
+      {
+        "from": "aggregate",
+        "to": "db",
+        "async": true
+      },
+      {
+        "from": "db",
+        "to": "api"
+      },
+      {
+        "from": "api",
+        "to": "dashboard"
+      }
+    ],
+    "trace": [
+      ["camera", "detect"],
+      ["detect", "track"],
+      ["track", "aggregate", "db"],
+      ["db", "api", "dashboard"]
+    ]
+  }
 }

@@ -1,20 +1,37 @@
 ---
-name: Analytics de Visão Computacional
-tagline: Contagem de pessoas e tempo de permanência para métricas operacionais
-impact: Pipeline de visão computacional para contagem de pessoas e análise de tempo de permanência gerando métricas operacionais em tempo real.
-context: Operações precisavam entender fluxo de pessoas em espaços físicos para otimizar recursos e escala de atendimento.
+name: "Fluxo de pessoas com visão computacional"
+shortName: "Fluxo de pessoas"
+tagline: "Contagem de pessoas e tempo de permanência a partir das câmeras."
+impact: "Transforma a imagem das câmeras em contagem de pessoas e tempo de permanência, para a operação decidir escala e recursos."
+context: "A operação precisava entender o fluxo de pessoas em espaços físicos para planejar a equipe e os recursos do atendimento."
 challenges:
-  - Detectar e rastrear pessoas com precisão aceitável em hardware limitado
-  - Calcular tempo de permanência mesmo com oclusione parcial da câmera
-  - Agregar métricas em tempo real sem sobrecarregar o banco de dados
+  - "Detectar e acompanhar pessoas com precisão aceitável em um hardware limitado"
+  - "Medir o tempo de permanência mesmo quando a pessoa fica parcialmente encoberta"
+  - "Calcular as métricas em tempo real sem sobrecarregar o banco"
 decisions:
-  - title: YOLO para detecção + tracker baseado em IoU
-    reasoning: YOLO oferece velocidade adequada para processamento em tempo real. Tracker por IoU é simples e suficientemente robusto para cenários de baixa oclusione.
-  - title: Agregação em memória com flush periódico
-    reasoning: Escrever no banco a cada frame seria impraticável. Acumula em memória e persiste em janelas de 1 minuto.
-tradeoffs: Perda de dado em crash entre flushes. Aceitável dado que métricas operacionais têm tolerância a perda de dados pontual.
-implementation: Pipeline OpenCV + YOLO rodando em processo dedicado. API FastAPI expondo métricas agregadas. Dashboard com gráficos de fluxo por hora.
+  - title: "YOLO para detectar, IoU para acompanhar"
+    reasoning: "O YOLO é rápido o bastante para tempo real. Para ligar a mesma pessoa de um quadro ao outro, medir a sobreposição (IoU) é simples e funciona bem quando pouca gente fica encoberta."
+  - title: "Somar na memória, gravar por minuto"
+    reasoning: "Gravar no banco a cada quadro seria inviável. O sistema acumula os números na memória e grava em janelas de 1 minuto."
+tradeoffs: "Se o processo cair entre duas gravações, os dados daquele intervalo se perdem. Para métricas de operação, uma perda pontual assim é aceitável."
+implementation: "Um processo dedicado roda o OpenCV e o YOLO. Uma API em FastAPI entrega as métricas já agregadas, e o painel mostra o fluxo de cada hora em gráficos."
 learnings:
-  - Calibrar a linha de contagem de entrada/saída requer testes presenciais no espaço físico
-  - Lighting varia muito ao longo do dia. Normalização de histograma melhora consistência da detecção
+  - "A linha que conta entradas e saídas só fica bem calibrada com teste no próprio local"
+  - "A luz muda muito ao longo do dia. Normalizar o histograma da imagem deixa a detecção mais estável"
+diagram:
+  description: "A imagem da câmera passa pela detecção de pessoas com OpenCV e YOLO e pelo rastreamento por IoU. As contagens são agregadas em memória e gravadas em lotes no PostgreSQL. Uma API em FastAPI entrega as métricas ao painel."
+  highlight: "Em destaque, a agregação em memória: gravar a cada quadro seria inviável, então o banco recebe só o resumo de cada período."
+  nodes:
+    camera: { label: "Câmera", detail: "vídeo ao vivo" }
+    detect: { label: "Detecção", detail: "OpenCV e YOLO" }
+    track: { label: "Rastreamento", detail: "por IoU" }
+    aggregate: { label: "Agregação", detail: "em memória" }
+    db: { label: "PostgreSQL", detail: "gravação em lotes" }
+    api: { label: "API", detail: "FastAPI" }
+    dashboard: { label: "Painel", detail: "fluxo por hora" }
+  trace:
+    - "A câmera envia o vídeo, e o YOLO detecta as pessoas em cada quadro."
+    - "O rastreamento liga a mesma pessoa de um quadro ao outro."
+    - "As contagens se acumulam em memória e vão para o banco em lotes."
+    - "A API entrega as métricas, e o painel mostra o fluxo de cada hora."
 ---

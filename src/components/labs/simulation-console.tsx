@@ -1,18 +1,27 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 type SimulationConsoleProps = {
   lines: string[];
 };
 
 export function SimulationConsole({ lines }: SimulationConsoleProps) {
+  const t = useTranslations("labDemo");
+
   return (
-    <div className="rounded-lg border border-border bg-background/90 p-3">
-      <p className="text-mono text-[10px] tracking-[0.14em] uppercase text-muted-foreground mb-2">
-        Live events
-      </p>
-      <div className="max-h-44 overflow-auto flex flex-col gap-1.5 pr-1">
+    <div className="lab-console">
+      <p className="label mb-2">{t("events")}</p>
+      <div
+        role="log"
+        aria-label={t("events")}
+        tabIndex={0}
+        className="flex h-32 flex-col gap-1 overflow-auto rounded-md bg-surface px-4 py-3"
+      >
         {lines.map((line, index) => (
           <p
             key={`${line}-${index}`}
-            className="text-mono text-xs text-foreground/90 anim-fade-in-line"
+            className="anim-fade-in-line font-mono text-[0.8125rem] leading-relaxed"
           >
             {line}
           </p>

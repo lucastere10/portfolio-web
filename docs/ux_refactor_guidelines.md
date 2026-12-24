@@ -1,5 +1,7 @@
 # UX Guidelines — Portfolio
 
+> **Histórico.** A identidade descrita aqui (Syne, navy, dourado, hero com chat) foi substituída em dezembro de 2026. A referência atual é o [`DESIGN.md`](../DESIGN.md).
+
 Brief operacional para evolução de UX deste site. Não é um prompt genérico de “designer SaaS”.
 
 ## Produto

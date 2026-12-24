@@ -1,10 +1,22 @@
-import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { getWorkBySlug, getWorkSlugs } from "@/content/work";
+import {
+  BackLink,
+  Columns,
+  Fact,
+  Facts,
+  NextLink,
+  TextList,
+  TextSection,
+} from "@/components/detail/detail-layout";
+import { NextScreen } from "@/components/layout/next-screen";
+import { SystemDiagram } from "@/components/diagram/system-diagram";
+import { LineMark } from "@/components/route-map/line-stop";
+import { lineOf } from "@/content/lines";
+import { getHomePage } from "@/content/pages";
+import { getNextWork, getWorkBySlug, getWorkSlugs } from "@/content/work";
 import { resolveLocaleParam } from "@/content/locales";
 import { routing } from "@/i18n/routing";
 import { ogForPath, pageAlternates } from "@/i18n/seo";
@@ -17,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolved = getWorkBySlug(slug, locale);
   if (!resolved) return {};
   const title = resolved.name;
-  const description = resolved.context.slice(0, 160);
+  const description = resolved.impact;
   return {
     title,
     description,
@@ -39,164 +51,87 @@ export default async function CaseStudyPage({ params }: Props) {
   const locale = resolveLocaleParam(localeParam);
   setRequestLocale(locale);
 
-  const resolved = getWorkBySlug(slug, locale);
-  if (!resolved) notFound();
+  const item = getWorkBySlug(slug, locale);
+  if (!item) notFound();
 
   const t = await getTranslations("work");
+  const next = getNextWork(slug, locale);
+  const line = lineOf(`work/${slug}`);
 
   return (
-    <div className="px-6 py-20 content-width-wide">
-      <div className="content-width">
-        <Link
-          href="/work"
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mb-12"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> {t("back")}
-        </Link>
-
-        <div className="mb-16">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="badge-gold">{resolved.domain}</span>
-          </div>
-          <h1 className="font-display font-bold text-4xl sm:text-5xl tracking-tight mb-4">
-            {resolved.name}
-          </h1>
-          <p className="text-base text-muted-foreground mb-8 max-w-[42rem] leading-relaxed">
-            {resolved.tagline}
+    <article data-line={line}>
+      <section data-screen data-enter="play" className="screen page">
+        <BackLink href="/work" label={t("back")} />
+        <header className="mt-2">
+          <h1 className="title-1">{item.name}</h1>
+          <p className="lead mt-2 max-w-[80ch] text-muted-foreground">
+            {item.impact}
           </p>
-          <div className="flex flex-wrap gap-2">
-            {resolved.stack.map((tech) => (
-              <span
-                key={tech}
-                className="text-mono text-xs text-muted-foreground border border-border rounded px-2.5 py-1"
-              >
-                {tech}
-              </span>
-            ))}
+        </header>
+        {item.diagram ? (
+          <div className="mt-6 flex rounded-lg bg-surface p-5 xl:max-h-[40rem] xl:grow xl:p-6">
+            <SystemDiagram diagram={item.diagram} fit className="grow" />
           </div>
-        </div>
+        ) : null}
+        <NextScreen to="problem" label={t("context")} />
+      </section>
 
-        {resolved.metrics && resolved.metrics.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-16 p-6 rounded-xl border border-border bg-[var(--color-surface)]">
-            {resolved.metrics.map(({ label, value }) => (
-              <div key={label} className="flex flex-col gap-1">
-                <span
-                  className="text-mono text-lg font-bold"
-                  style={{ color: "var(--gold)" }}
-                >
-                  {value}
-                </span>
-                <span className="text-xs text-muted-foreground">{label}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div className="flex flex-col gap-16">
-          <section>
-            <span className="section-label">{t("context")}</span>
-            <p className="mt-5 text-base text-foreground leading-relaxed">
-              {resolved.context}
-            </p>
-          </section>
-
-          <div className="border-t border-border" />
-
-          <section>
-            <span className="section-label">{t("challenges")}</span>
-            <ul className="mt-5 flex flex-col gap-3">
-              {resolved.challenges.map((challenge, i) => (
-                <li
-                  key={i}
-                  className="flex gap-3 text-base text-muted-foreground leading-relaxed"
-                >
-                  <span className="text-mono text-xs text-muted-foreground/50 mt-1 shrink-0 w-5">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span>{challenge}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <div className="border-t border-border" />
-
-          <section>
-            <span className="section-label">{t("decisions")}</span>
-            <div className="mt-6 flex flex-col gap-8">
-              {resolved.decisions.map(({ title, reasoning }, i) => (
-                <div key={i} className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: "var(--gold)" }}
-                    />
-                    <h3 className="text-sm font-semibold text-foreground">
-                      {title}
-                    </h3>
-                  </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed pl-4">
-                    {reasoning}
-                  </p>
+      <section id="problem" data-screen className="screen page">
+        <Facts>
+          <Fact label={t("line")}>
+            <span className="flex items-center gap-2.5">
+              <LineMark line={line} />
+              {getHomePage(locale).lines[line]}
+            </span>
+          </Fact>
+          <Fact label={t("stack")}>{item.stack.join(", ")}</Fact>
+          {item.metrics?.map(({ label, value }) => (
+            <Fact key={label} label={label}>
+              {value}
+            </Fact>
+          ))}
+        </Facts>
+        <Columns className="xl:grid-cols-[1fr_1fr_1.3fr]">
+          <TextSection title={t("context")}>
+            <p>{item.context}</p>
+          </TextSection>
+          <TextSection title={t("challenges")}>
+            <TextList items={item.challenges} />
+          </TextSection>
+          <TextSection title={t("decisions")}>
+            <div className="space-y-4">
+              {item.decisions.map(({ title, reasoning }) => (
+                <div key={title}>
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="mt-0.5 text-muted-foreground">{reasoning}</p>
                 </div>
               ))}
             </div>
-          </section>
+          </TextSection>
+        </Columns>
+        <NextScreen to="result" label={t("implementation")} />
+      </section>
 
-          <section>
-            <span className="section-label">{t("tradeoffs")}</span>
-            <p className="mt-5 text-base text-muted-foreground leading-relaxed">
-              {resolved.tradeoffs}
-            </p>
-          </section>
-
-          <div className="border-t border-border" />
-
-          <section>
-            <span className="section-label">{t("implementation")}</span>
-            <p className="mt-5 text-base text-muted-foreground leading-relaxed">
-              {resolved.implementation}
-            </p>
-          </section>
-
-          <div className="border-t border-border" />
-
-          <section>
-            <span className="section-label">{t("impact")}</span>
-            <p className="mt-5 text-base text-foreground leading-relaxed font-medium">
-              {resolved.impact}
-            </p>
-          </section>
-
-          <div className="border-t border-border" />
-
-          <section>
-            <span className="section-label">{t("learnings")}</span>
-            <ul className="mt-5 flex flex-col gap-3">
-              {resolved.learnings.map((learning, i) => (
-                <li
-                  key={i}
-                  className="flex gap-3 text-base text-muted-foreground leading-relaxed"
-                >
-                  <span style={{ color: "var(--gold)" }} className="shrink-0">
-                    ›
-                  </span>
-                  <span>{learning}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-
-        <div className="border-t border-border mt-20 pt-10">
-          <Link
-            href="/work"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:opacity-70 transition-opacity"
-          >
-            <ArrowLeft className="w-4 h-4" /> {t("back")}
-          </Link>
-        </div>
-      </div>
-    </div>
+      <section id="result" data-screen className="screen screen-last page">
+        <Columns className="xl:grid-cols-3">
+          <TextSection title={t("implementation")}>
+            <p>{item.implementation}</p>
+          </TextSection>
+          <TextSection title={t("tradeoffs")}>
+            <p>{item.tradeoffs}</p>
+          </TextSection>
+          <TextSection title={t("learnings")}>
+            <TextList items={item.learnings} />
+          </TextSection>
+        </Columns>
+        {next ? (
+          <NextLink
+            href={`/work/${next.slug}`}
+            label={t("next")}
+            name={next.name}
+          />
+        ) : null}
+      </section>
+    </article>
   );
 }

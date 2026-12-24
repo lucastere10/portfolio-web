@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
 import {
   Background,
   Controls,
-  MiniMap,
+  Position,
   ReactFlow,
   type Edge,
   type Node,
@@ -22,11 +23,21 @@ import type { LabDefinition } from "@/content/schemas";
 
 const taskOrder = ["extract", "transform", "validate", "load"] as const;
 
-function statusColor(status: "idle" | "running" | "failed" | "done") {
-  if (status === "running") return "#f59e0b";
-  if (status === "failed") return "#ef4444";
-  if (status === "done") return "#22c55e";
-  return "#64748b";
+type TaskStatus = "idle" | "running" | "failed" | "done";
+
+const STATUS_COLOR: Record<TaskStatus, string> = {
+  idle: "var(--input)",
+  running: "var(--status-warn)",
+  failed: "var(--destructive)",
+  done: "var(--status-ok)",
+};
+
+const NARROW = "(max-width: 40rem)";
+
+function subscribeNarrow(onChange: () => void) {
+  const query = window.matchMedia(NARROW);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
 }
 
 export function DagExplorerDemo({ lab }: { lab: LabDefinition }) {
@@ -34,52 +45,45 @@ export function DagExplorerDemo({ lab }: { lab: LabDefinition }) {
   const [failedTask, setFailedTask] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const track = useLabAnalytics(lab.slug);
+  const t = useTranslations("labDemo.dag");
   const factors = SCENARIO_FACTORS[preset];
+  /* A row of four tasks is unreadable on a phone, so there it stacks. */
+  const narrow = useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(NARROW).matches,
+    () => false,
+  );
 
-  const nodes: Node[] = useMemo(() => {
-    return [
-      {
-        id: "extract",
-        position: { x: 40, y: 80 },
-        data: { label: "Extract" },
-        style: {
-          border: `2px solid ${statusColor(activeIndex === 0 ? "running" : activeIndex > 0 ? "done" : "idle")}`,
-          borderRadius: 10,
-          padding: 10,
-        },
-      },
-      {
-        id: "transform",
-        position: { x: 260, y: 80 },
-        data: { label: "Transform" },
-        style: {
-          border: `2px solid ${statusColor(failedTask === "transform" ? "failed" : activeIndex === 1 ? "running" : activeIndex > 1 ? "done" : "idle")}`,
-          borderRadius: 10,
-          padding: 10,
-        },
-      },
-      {
-        id: "validate",
-        position: { x: 480, y: 80 },
-        data: { label: "Validate" },
-        style: {
-          border: `2px solid ${statusColor(failedTask === "validate" ? "failed" : activeIndex === 2 ? "running" : activeIndex > 2 ? "done" : "idle")}`,
-          borderRadius: 10,
-          padding: 10,
-        },
-      },
-      {
-        id: "load",
-        position: { x: 700, y: 80 },
-        data: { label: "Load" },
-        style: {
-          border: `2px solid ${statusColor(activeIndex === 3 ? "running" : activeIndex > 3 ? "done" : "idle")}`,
-          borderRadius: 10,
-          padding: 10,
-        },
-      },
-    ];
-  }, [activeIndex, failedTask]);
+  const nodes: Node[] = useMemo(
+    () =>
+      taskOrder.map((task, index) => {
+        const status: TaskStatus =
+          failedTask === task
+            ? "failed"
+            : index === activeIndex
+              ? "running"
+              : index < activeIndex
+                ? "done"
+                : "idle";
+        return {
+          id: task,
+          position: narrow ? { x: 0, y: index * 90 } : { x: index * 240, y: 0 },
+          data: { label: `${t(`tasks.${task}`)}: ${t(`status.${status}`)}` },
+          sourcePosition: narrow ? Position.Bottom : Position.Right,
+          targetPosition: narrow ? Position.Top : Position.Left,
+          style: {
+            width: 210,
+            border: `2px solid ${STATUS_COLOR[status]}`,
+            borderRadius: 6,
+            padding: 12,
+            fontSize: 14,
+            background: "var(--background)",
+            color: "var(--foreground)",
+          },
+        };
+      }),
+    [activeIndex, failedTask, narrow, t],
+  );
 
   const edges: Edge[] = [
     { id: "e1", source: "extract", target: "transform", animated: true },
@@ -114,7 +118,7 @@ export function DagExplorerDemo({ lab }: { lab: LabDefinition }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="lab-demo m-each">
       <ScenarioPresetBar
         value={preset}
         onChange={(nextPreset) => {
@@ -134,64 +138,62 @@ export function DagExplorerDemo({ lab }: { lab: LabDefinition }) {
           }
         }}
       />
-      <div className="flex flex-wrap gap-2">
+      <div className="lab-controls flex flex-wrap gap-2">
+        <button type="button" onClick={rerun} className="btn btn-primary">
+          {failedTask ? t("retry") : t("advance")}
+        </button>
         <button
           type="button"
           onClick={() => failTask("transform")}
-          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted cursor-pointer"
+          className="btn btn-secondary"
         >
-          Fail Transform
+          {t("failTransform")}
         </button>
         <button
           type="button"
           onClick={() => failTask("validate")}
-          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted cursor-pointer"
+          className="btn btn-secondary"
         >
-          Fail Validate
+          {t("failValidate")}
         </button>
-        <button
-          type="button"
-          onClick={rerun}
-          className="rounded-md border border-(--gold-border) bg-(--gold-dim) px-3 py-1.5 text-sm cursor-pointer"
-        >
-          Rerun Next Task
-        </button>
-        <button
-          type="button"
-          onClick={reset}
-          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted cursor-pointer"
-        >
-          Reset
+        <button type="button" onClick={reset} className="btn btn-secondary">
+          {t("reset")}
         </button>
       </div>
 
-      <div className="h-70 rounded-lg border border-border overflow-hidden bg-background/95">
-        <ReactFlow nodes={nodes} edges={edges} fitView>
-          <MiniMap pannable zoomable />
-          <Controls />
+      <div className="h-96 overflow-hidden rounded-md sm:h-56 border border-border bg-surface">
+        <ReactFlow
+          key={narrow ? "stacked" : "row"}
+          nodes={nodes}
+          edges={edges}
+          fitView
+          zoomOnScroll={false}
+          preventScrolling={false}
+        >
+          <Controls showInteractive={false} />
           <Background gap={18} size={1} />
         </ReactFlow>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3">
         <MetricCard
-          label="Active task"
-          value={taskOrder[Math.min(activeIndex, 3)] ?? "extract"}
+          label={t("activeTask")}
+          value={t(`tasks.${taskOrder[Math.min(activeIndex, 3)]}`)}
           tone="neutral"
         />
         <MetricCard
-          label="Retries"
+          label={t("retries")}
           value={failedTask ? "1" : "0"}
           tone={failedTask ? "warning" : "good"}
         />
         <MetricCard
-          label="Pipeline health"
+          label={t("health")}
           value={
             failedTask
-              ? "Degraded"
+              ? t("degraded")
               : preset === "outage"
-                ? "Critical"
-                : "Healthy"
+                ? t("critical")
+                : t("healthy")
           }
           tone={
             failedTask || preset === "outage"

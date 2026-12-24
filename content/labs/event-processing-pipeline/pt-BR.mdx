@@ -1,15 +1,15 @@
 ---
-title: "Pipeline de Processamento de Eventos"
-summary: "Acompanhe o movimento de eventos em tempo real, do upload de arquivo ao sink analítico, com rastreamento de throughput."
-interactionPrompt: "Envie eventos de arquivo"
+title: "Do upload ao BigQuery"
+shortName: "Eventos"
+summary: "Um arquivo enviado vira evento, passa pela fila e termina como linha no banco analítico."
+interactionPrompt: "Envie um arquivo"
 narrative:
-  - "Entrou em um caminho de dados event-driven."
-  - "Disparou eventos e acompanhou a propagação."
-  - "Compreendeu buffering assíncrono e limites de processamento."
-  - "Reconheceu profundidade no design de ingestão confiável em alto volume."
+  - "O arquivo chega ao Cloud Storage."
+  - "O bucket avisa o Pub/Sub, e o usuário já pode seguir em frente."
+  - "O Cloud Run processa no próprio ritmo."
+  - "O dado aparece no BigQuery, pronto para consulta."
 demonstrates:
-  - "Arquitetura event-driven"
-  - "Streaming"
-  - "Visibilidade de backpressure"
-  - "Prontidão analítica"
+  - "Arquitetura orientada a eventos"
+  - "Processamento assíncrono"
+  - "Ingestão para análise"
 ---

@@ -1,26 +1,27 @@
 ---
-name: Payment Integration Platform
-tagline: "Stripe event-driven: checkout, subscriptions, and lifecycle management"
-impact: "Full Stripe integration: webhooks, automated checkout, subscription management, and failed payment recovery."
-context: The product needed to support recurring payments with multiple plans, real-time upgrades/downgrades, and automatic delinquency recovery.
+name: "Stripe payment integration"
+shortName: "Stripe"
+tagline: "Checkout, subscriptions and failed payment recovery, driven by events."
+impact: "End-to-end Stripe integration: checkout, subscriptions with plan changes and failed payment recovery, without processing the same event twice."
+context: "The product needed to charge subscriptions with several plans, allow plan changes on the spot and recover failed payments on its own."
 challenges:
-  - Ensuring idempotency in Stripe webhook processing (events can arrive duplicated)
-  - Synchronizing subscription state between Stripe and the local database without inconsistency
-  - Managing plan transitions (upgrade/downgrade) with correct proration
-  - Recovering failed payments with intelligent retry without spamming the customer
+  - "Not processing the same event twice, since Stripe may send it again"
+  - "Keeping the subscription the same in Stripe and in the local database"
+  - "Charging the right prorated amount when the plan changes"
+  - "Retrying failed payments without flooding the customer with notices"
 decisions:
-  - title: Event-driven via webhooks with idempotency
-    reasoning: Each Stripe event is processed exactly once using the event ID as an idempotency key in the database. Guarantees consistency even with Stripe retries.
-  - title: Local state as the source of truth for the application
-    reasoning: The application maintains its own subscription model synchronized via webhooks. This allows fast queries without dependence on Stripe API latency.
-  - title: Checkout Session vs. Payment Intent
-    reasoning: Checkout Session for new flows (UI hosted by Stripe, smaller PCI surface). Payment Intent only for automatic renewals already authorized.
-tradeoffs: Maintaining a local duplicate state requires periodic reconciliation with the Stripe API to detect drift. A daily reconciliation job was sufficient for the current volume.
-implementation: FastAPI receives Stripe webhooks with HMAC signature verification. Each event type has a dedicated handler. Subscription state saved in PostgreSQL with status enum (active, past_due, canceled, trialing).
+  - title: "Webhooks with idempotency"
+    reasoning: "The ID of each Stripe event becomes a key in the database. If the same event arrives again, it is ignored, and the data stays consistent."
+  - title: "The local database answers for the subscription"
+    reasoning: "The application keeps its own copy of the subscription, updated by the webhooks. Queries are fast and do not depend on the Stripe API."
+  - title: "Checkout Session for purchases, Payment Intent for renewals"
+    reasoning: "For new purchases, the payment screen belongs to Stripe, which reduces the part of the system subject to PCI rules. Payment Intent is only used for renewals that are already authorized."
+tradeoffs: "Having a local copy means comparing it with Stripe from time to time to find differences. For the current volume, one job a day was enough."
+implementation: "A FastAPI service receives the Stripe webhooks and checks the HMAC signature. Each event type has its own handler. The state of the subscription is stored in PostgreSQL, with four possible values: active, past due, canceled and trial."
 learnings:
-  - Testing webhooks locally with Stripe CLI before production saves hours of debugging
-  - Logging the full event payload (truncated) makes payment dispute auditing easier
-  - Implementing a webhook delivery log allows manual reprocessing when needed
+  - "Testing the webhooks with the Stripe CLI before going to production saves hours of debugging"
+  - "Keeping the content of the event in the log, even truncated, helps audit payment disputes"
+  - "With a delivery record of the webhooks, an event can be reprocessed by hand when needed"
 metrics:
   - label: Event types handled
     value: "12"
@@ -28,4 +29,19 @@ metrics:
     value: ">98%"
   - label: Delinquency recovery
     value: Automatic
+diagram:
+  description: "Stripe sends events to a FastAPI service that verifies the HMAC signature. The event ID is stored as an idempotency key, so a repeated event is not processed twice. Each event type has a handler that updates subscription state in PostgreSQL. A daily job compares that state with Stripe."
+  highlight: "Highlighted, idempotency: Stripe may resend the same event, and the charge is still processed only once."
+  nodes:
+    stripe: { label: "Stripe", detail: "billing events" }
+    webhooks: { label: "Webhook API", detail: "verifies the HMAC signature" }
+    idempotency: { label: "Idempotency", detail: "by event ID" }
+    handlers: { label: "Handlers", detail: "one per event type" }
+    reconcile: { label: "Reconciliation", detail: "daily job" }
+    db: { label: "PostgreSQL", detail: "subscription state" }
+  trace:
+    - "Stripe reports a change in a charge, and the API verifies the event signature."
+    - "The event ID becomes a key in the database. If it has been there before, the resend is ignored."
+    - "The handler for that event type updates the customer's subscription."
+    - "Once a day, a job compares the database with Stripe and flags any difference."
 ---

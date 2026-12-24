@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { MetricCard } from "@/components/labs/metric-card";
 import { NarrativeProgress } from "@/components/labs/narrative-progress";
 import {
@@ -17,6 +18,9 @@ export function AutoscalingSimulatorDemo({ lab }: { lab: LabDefinition }) {
   const [preset, setPreset] = useState<ScenarioPreset>("happy");
   const [traffic, setTraffic] = useState<number>(1000);
   const track = useLabAnalytics(lab.slug);
+  const t = useTranslations("labDemo.autoscaling");
+  const locale = useLocale();
+  const format = (value: number) => value.toLocaleString(locale);
   const factors = SCENARIO_FACTORS[preset];
 
   const state = useMemo(() => {
@@ -27,10 +31,10 @@ export function AutoscalingSimulatorDemo({ lab }: { lab: LabDefinition }) {
     return { instances, latency, cost };
   }, [factors.cost, factors.speed, traffic]);
 
-  const stage = traffic === 100 ? 1 : traffic === 1000 ? 2 : 3;
+  const stage = traffic === 100 ? 0 : traffic === 1000 ? 2 : 3;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="lab-demo m-each">
       <ScenarioPresetBar
         value={preset}
         onChange={(nextPreset) => {
@@ -38,9 +42,9 @@ export function AutoscalingSimulatorDemo({ lab }: { lab: LabDefinition }) {
           track("preset_select", nextPreset);
         }}
       />
-      <div className="rounded-lg border border-border bg-background/90 p-4">
-        <label htmlFor="traffic" className="text-sm font-medium block mb-3">
-          Traffic pressure: <span className="text-mono">{traffic} req/s</span>
+      <div className="lab-controls">
+        <label htmlFor="traffic" className="mb-2 block font-semibold">
+          {t("traffic", { value: format(traffic) })}
         </label>
         <input
           id="traffic"
@@ -55,49 +59,39 @@ export function AutoscalingSimulatorDemo({ lab }: { lab: LabDefinition }) {
             setTraffic(nextTraffic);
             track("traffic_change", `${nextTraffic}`);
           }}
-          className="w-full"
+          className="w-full accent-[var(--brand)]"
         />
-        <div className="flex justify-between mt-2 text-mono text-xs text-muted-foreground">
-          <span>100 req/s</span>
-          <span>1000 req/s</span>
-          <span>10000 req/s</span>
+        <div className="mt-1 flex justify-between text-[0.875rem] tabular-nums text-muted-foreground">
+          {levels.map((level) => (
+            <span key={level}>{format(level)} req/s</span>
+          ))}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3">
         <MetricCard
-          label="Instances"
+          label={t("instances")}
           value={`${state.instances}`}
           tone={state.instances > 8 ? "warning" : "good"}
         />
         <MetricCard
-          label="Latency (p95)"
-          value={`${state.latency}ms`}
+          label={t("latency")}
+          value={`${state.latency} ms`}
           tone={state.latency > 150 ? "warning" : "good"}
         />
         <MetricCard
-          label="Cost / hour"
-          value={`$${state.cost}`}
+          label={t("cost")}
+          value={`US$ ${state.cost}`}
           tone={traffic >= 10000 ? "warning" : "neutral"}
         />
       </div>
 
-      <div className="rounded-lg border border-border p-3">
-        <p className="text-mono text-[10px] tracking-[0.14em] uppercase text-muted-foreground mb-2">
-          Autoscaling interpretation
-        </p>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          At{" "}
-          <span className="text-foreground font-medium">{traffic} req/s</span>,
-          autoscaling expands to
-          <span className="text-foreground font-medium">
-            {" "}
-            {state.instances} instances
-          </span>{" "}
-          to keep latency near SLO boundaries. The model helps explain cost
-          versus responsiveness tradeoffs.
-        </p>
-      </div>
+      <p className="max-w-[72ch] text-lg">
+        {t("reading", {
+          traffic: format(traffic),
+          instances: state.instances,
+        })}
+      </p>
 
       <NarrativeProgress
         items={lab.narrative}

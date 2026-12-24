@@ -1,13 +1,76 @@
 {
   "slug": "gpos-payment-system",
   "domain": "Payment Systems",
-  "stack": [
-    ".NET",
-    "C#",
-    "PIX",
-    "mTLS",
-    "REST APIs"
-  ],
+  "stack": [".NET", "C#", "PIX", "mTLS", "REST APIs"],
   "featured": true,
-  "order": 3
+  "order": 4,
+  "diagram": {
+    "key": "mtls",
+    "nodes": [
+      {
+        "id": "terminals",
+        "col": 0,
+        "row": 0,
+        "rowSpan": 2
+      },
+      {
+        "id": "mtls",
+        "col": 1,
+        "row": 0,
+        "rowSpan": 2
+      },
+      {
+        "id": "api",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "log",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "pix",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "cards",
+        "col": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "terminals",
+        "to": "mtls",
+        "both": true
+      },
+      {
+        "from": "mtls",
+        "to": "api",
+        "both": true
+      },
+      {
+        "from": "api",
+        "to": "pix",
+        "both": true
+      },
+      {
+        "from": "api",
+        "to": "cards",
+        "both": true
+      },
+      {
+        "from": "api",
+        "to": "log"
+      }
+    ],
+    "trace": [
+      ["terminals", "mtls"],
+      ["mtls", "api"],
+      ["api", "pix", "cards"],
+      ["api", "log"]
+    ]
+  }
 }

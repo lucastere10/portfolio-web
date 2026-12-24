@@ -1,26 +1,43 @@
 ---
-name: Budget Diarization Platform
-tagline: Monthly commercial budget split into daily store-category rows with audited calibration
-impact: Replaced a spreadsheet-heavy monthly planning cycle with a guided wizard that validates inputs, applies historical share weights, preserves monthly totals under calibration, and exports versioned warehouse-shaped files.
-context: "The team needed to automate monthly multi-store commercial budget planning: turning monthly totals into daily amounts by store and category with fidelity to warehouse conventions, instead of fragile spreadsheet workflows."
+name: "Monthly budget split by day"
+shortName: "Budget"
+tagline: "The monthly budget becomes daily values per store and category, with audited adjustments."
+impact: "Replaced a monthly cycle run on spreadsheets. The system validates inputs, splits the month using each store’s history and keeps the totals when someone adjusts a value."
+context: "The team needed to automate the commercial budget of several stores: turning the monthly total into values per day, store and category, following the conventions of the data warehouse. Before, this depended on fragile spreadsheets."
 challenges:
-  - Enforcing accounting identities and signed deduction conventions aligned to the warehouse
-  - Deriving daily share weights from historical revenue when some store-days are closed or missing history
-  - Allowing manual calibration without breaking monthly gross-revenue and profit totals
-  - "Keeping a strict dual-database boundary: read-only warehouse history vs. app persistence for versioned exports"
+  - "Making the accounts close with the same deduction signs the warehouse uses"
+  - "Calculating the weight of each day when the store was closed or has no history"
+  - "Allowing manual adjustments without breaking the monthly totals for gross revenue and profit"
+  - "Keeping the two databases well apart: one only to read the history, the other to store the exported versions"
 decisions:
-  - title: Historical share-based diarization with uniform fallback
-    reasoning: Daily weights come from historical gross revenue per store×category. When history is missing, uniform shares keep the cycle unblocked; closed days trigger renormalization so monthly totals still close.
-  - title: Pluggable calendar reference strategies
-    reasoning: Default mapping uses a fixed day offset that preserves weekday. An alternate strategy maps the N-th weekday occurrence in the prior year. A strategy registry keeps the UI and rematerialization path swappable without rewriting the share engine.
-  - title: Calibration with locks, proportional redistribution, and audit log
-    reasoning: Planners can adjust selected fields at row, day, or store-day scope. Locked rows are excluded from redistribution; complementary fields are rateio'd so monthly invariants hold. Every change stores justification and snapshots for undo.
-  - title: Chunked versioned export persistence
-    reasoning: Large warehouse-shaped exports are persisted in begin/append/finalize steps to avoid proxy size limits, with abort on failure and a current-version flag for history rehydrate.
-tradeoffs: Output quality depends on warehouse history coverage. Thin history falls back to uniform shares and needs more calibration. The multi-step wizard is heavier than a single spreadsheet, but critical validation gates and auditability outweigh the friction.
-implementation: "Full-stack TypeScript app (TanStack Start) with a Zustand-backed wizard: upload, validate, reference mapping, diarization, calibration, holidays, export, and history. Server functions talk to SQL Server for historical shares and MySQL for versioned exports via dbmate migrations. Docker image deployed to Kubernetes through a CI pipeline."
+  - title: "Weight of the day from history"
+    reasoning: "Each day gets a share based on the gross revenue that store has had in that category. With no history, the split is even. When the store closes on a given day, the weights are recalculated so the month still adds up."
+  - title: "A reference calendar that can be swapped"
+    reasoning: "The default compares each day with the same weekday in the previous year. The other option uses the same occurrence in the month, such as the first Monday. Changing the rule does not touch the calculation."
+  - title: "Manual adjustment with locks and a record"
+    reasoning: "The team adjusts a row, a day or one day of a store. What is locked does not change, and the difference is redistributed to keep the monthly total. Each change stores its reason and can be undone."
+  - title: "Export saved in parts"
+    reasoning: "Large files are saved in steps, so they stay under the size limit of the proxy. If something fails, the save is canceled. A flag shows which version is the current one."
+tradeoffs: "The result depends on the history available in the warehouse. With little history, the split is even and needs more manual adjustment. The step-by-step process is heavier than a single spreadsheet, but the validations and the record of changes make up for it."
+implementation: "A TypeScript application with TanStack Start. The steps go from upload to export, through validation, reference calendar, split by day, adjustments and holidays. The server reads the history from SQL Server and saves the versions in MySQL. The Docker image goes to Kubernetes through a CI pipeline."
 learnings:
-  - Warehouse sign conventions for taxes and cost deductions must be normalized at ingest or identity checks fire false positives
-  - Closed-store days require share renormalization; otherwise daily rows underfill the monthly total
-  - Chunked persistence is necessary once export payloads hit reverse-proxy body limits. Draft abort prevents orphan partial versions
+  - "The signs of taxes and deductions have to be standardized on entry. Without that, validation reports errors that do not exist"
+  - "A day when the store is closed requires recalculating the weights, or the days add up to less than the monthly total"
+  - "When the file exceeds the proxy limit, saving in parts is the only way. Canceling the draft that failed avoids half-finished versions"
+diagram:
+  description: "The spreadsheet with monthly totals goes through accounting validation. Revenue history, read from SQL Server, sets the weight of each day. During calibration the team adjusts values by hand and the system redistributes the difference to keep the monthly total, with an audit log. The result is exported to MySQL in versions."
+  highlight: "Highlighted, calibration: someone adjusts a day by hand, and the system redistributes the difference so the monthly total still adds up."
+  nodes:
+    upload: { label: "Spreadsheet", detail: "monthly totals" }
+    validate: { label: "Validation", detail: "accounting rules" }
+    split: { label: "Daily split", detail: "weight per day" }
+    history: { label: "History", detail: "SQL Server, read-only" }
+    calibrate: { label: "Calibration", detail: "locks and proration" }
+    audit: { label: "Audit log", detail: "reason and undo" }
+    export: { label: "Export", detail: "MySQL, versioned" }
+  trace:
+    - "The team uploads the monthly totals, and validation checks the accounting rules."
+    - "The history of each store sets how much of the month goes to each day."
+    - "Someone adjusts a day by hand, and the system redistributes the difference."
+    - "The reason for the change is recorded, and the result goes out as a new version."
 ---

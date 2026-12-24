@@ -1,15 +1,15 @@
 ---
-title: "Event Processing Pipeline"
-summary: "Follow real-time event movement from file upload to analytics sink with throughput tracking."
-interactionPrompt: "Send file events"
+title: "From upload to BigQuery"
+shortName: "Events"
+summary: "An uploaded file becomes an event, goes through the queue and ends as a row in the analytics database."
+interactionPrompt: "Send a file"
 narrative:
-  - "Entered an event-driven data path."
-  - "Triggered events and tracked propagation."
-  - "Understood asynchronous buffering and processing boundaries."
-  - "Recognized depth in reliable high-volume ingestion design."
+  - "The file lands in Cloud Storage."
+  - "The bucket notifies Pub/Sub, and the user can already move on."
+  - "Cloud Run processes at its own pace."
+  - "The data shows up in BigQuery, ready to query."
 demonstrates:
   - "Event-driven architecture"
-  - "Streaming"
-  - "Backpressure visibility"
-  - "Analytics readiness"
+  - "Async processing"
+  - "Ingestion for analytics"
 ---

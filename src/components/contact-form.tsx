@@ -9,11 +9,8 @@ import type {
   ContactFormState,
 } from "@/lib/contact";
 
-const inputClassName =
-  "w-full rounded-md border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring transition-shadow";
-
-const labelClassName =
-  "text-mono text-xs font-medium tracking-widest uppercase text-muted-foreground";
+const LABEL = "font-semibold";
+const FIELD_ERROR = "text-[0.9375rem] text-destructive";
 
 const FIELD_ERROR_KEYS: Record<ContactFieldErrorCode, string> = {
   name_required: "errorNameRequired",
@@ -79,7 +76,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6 max-w-lg">
+    <form onSubmit={handleSubmit} className="m-each flex flex-col gap-5">
       <div
         className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
         aria-hidden="true"
@@ -98,7 +95,7 @@ export function ContactForm() {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-foreground"
+          className="rounded-md bg-brand-soft px-4 py-3"
         >
           {t("success")}
         </p>
@@ -108,14 +105,14 @@ export function ContactForm() {
         <p
           role="alert"
           aria-live="polite"
-          className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="rounded-md bg-destructive/10 px-4 py-3 text-destructive"
         >
           {mapError(state.error)}
         </p>
       )}
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="name" className={labelClassName}>
+        <label htmlFor="name" className={LABEL}>
           {t("name")}
         </label>
         <input
@@ -125,20 +122,19 @@ export function ContactForm() {
           required
           autoComplete="name"
           maxLength={100}
-          placeholder={t("namePlaceholder")}
           aria-invalid={Boolean(state.fieldErrors?.name)}
           aria-describedby={state.fieldErrors?.name ? "name-error" : undefined}
-          className={inputClassName}
+          className="field-input"
         />
         {state.fieldErrors?.name && (
-          <p id="name-error" className="text-xs text-destructive">
+          <p id="name-error" className={FIELD_ERROR}>
             {mapFieldError(state.fieldErrors.name)}
           </p>
         )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="email" className={labelClassName}>
+        <label htmlFor="email" className={LABEL}>
           {t("email")}
         </label>
         <input
@@ -153,33 +149,33 @@ export function ContactForm() {
           aria-describedby={
             state.fieldErrors?.email ? "email-error" : undefined
           }
-          className={inputClassName}
+          className="field-input"
         />
         {state.fieldErrors?.email && (
-          <p id="email-error" className="text-xs text-destructive">
+          <p id="email-error" className={FIELD_ERROR}>
             {mapFieldError(state.fieldErrors.email)}
           </p>
         )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="context" className={labelClassName}>
+        <label htmlFor="context" className={LABEL}>
           {t("context")}
         </label>
         <textarea
           id="context"
           name="context"
-          rows={5}
+          rows={6}
           maxLength={5000}
           placeholder={t("contextPlaceholder")}
-          className={`${inputClassName} resize-none`}
+          className="field-input resize-y"
         />
       </div>
 
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex items-center justify-center bg-foreground text-background text-sm font-medium px-5 py-2.5 rounded-md hover:opacity-80 transition-opacity w-fit cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        className="btn btn-primary w-fit"
       >
         {pending ? t("sending") : t("submit")}
       </button>

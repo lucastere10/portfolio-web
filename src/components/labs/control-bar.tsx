@@ -1,4 +1,7 @@
+"use client";
+
 import { Pause, Play, RotateCcw } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 type ControlBarProps = {
   isRunning: boolean;
@@ -13,33 +16,35 @@ export function ControlBar({
   onRun,
   onPause,
   onReset,
-  runLabel = "Run simulation",
+  runLabel,
 }: ControlBarProps) {
+  const t = useTranslations("labDemo");
+
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-background/90 p-2.5">
+    <div className="lab-controls flex flex-wrap items-center gap-2">
       <button
         type="button"
         onClick={onRun}
-        className="inline-flex items-center gap-2 rounded-md border border-(--gold-border) bg-(--gold-dim) px-3 py-1.5 text-sm font-medium text-foreground hover:opacity-85 transition-opacity cursor-pointer"
+        disabled={isRunning}
+        className="btn btn-primary"
       >
-        <Play className="w-4 h-4" /> {runLabel}
+        <Play aria-hidden="true" className="h-4 w-4" />
+        {runLabel ?? t("run")}
       </button>
-      {onPause && (
+      {onPause ? (
         <button
           type="button"
           onClick={onPause}
           disabled={!isRunning}
-          className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-foreground disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          className="btn btn-secondary"
         >
-          <Pause className="w-4 h-4" /> Pause
+          <Pause aria-hidden="true" className="h-4 w-4" />
+          {t("pause")}
         </button>
-      )}
-      <button
-        type="button"
-        onClick={onReset}
-        className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-foreground hover:bg-muted transition-colors cursor-pointer"
-      >
-        <RotateCcw className="w-4 h-4" /> Reset
+      ) : null}
+      <button type="button" onClick={onReset} className="btn btn-secondary">
+        <RotateCcw aria-hidden="true" className="h-4 w-4" />
+        {t("reset")}
       </button>
     </div>
   );

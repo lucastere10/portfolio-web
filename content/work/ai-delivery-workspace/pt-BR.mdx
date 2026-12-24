@@ -1,26 +1,41 @@
 ---
-name: Workspace de Delivery com IA
-tagline: Workspace de metodologia de delivery com geração assistida de documentos
-impact: "SPA que operacionaliza a metodologia de delivery: projetos, iterações, artefatos versionados e pipelines assíncronos de documentos com IA, geração ciente de dependências e edição no browser."
-context: "O time precisava de um workspace para executar a metodologia de delivery de ponta a ponta: gerir projetos e iterações, coletar artefatos de entrada, gerar PRDs e entregáveis derivados com assistência de IA, acompanhar status de aprovação e editar ou comparar versões sem sair do browser."
+name: "Workspace de delivery com IA"
+shortName: "Workspace de delivery"
+tagline: "Um lugar para conduzir projetos em que a IA escreve os documentos na ordem certa."
+impact: "Reúne projetos, iterações e documentos versionados em uma só aplicação. A IA gera cada documento em segundo plano, e só depois que os documentos anteriores estão validados."
+context: "O time precisava de um lugar só para seguir a metodologia de delivery: organizar projetos e iterações, juntar os arquivos de entrada, gerar PRDs e outros documentos com ajuda de IA, acompanhar aprovações e comparar versões sem sair do navegador."
 challenges:
-  - Orquestrar geração longa de documentos sem travar a UI
-  - Impor ordem de dependência entre tipos de documento para a qualidade da geração não degradar
-  - Suportar edição rica no browser e compare de versões para markdown e backlogs estruturados
-  - Autenticar uma SPA pública em um IdP OIDC enquanto chama APIs BaaS e webhooks de automação
+  - "Gerar documentos longos sem travar a tela"
+  - "Respeitar a ordem entre os documentos, para a qualidade não cair"
+  - "Editar e comparar versões no navegador, tanto de textos em markdown quanto de backlogs"
+  - "Autenticar um frontend público por OIDC e ainda chamar o backend e os webhooks de automação"
 decisions:
-  - title: BaaS para CRUD e storage de arquivos, plataforma de automação para geração com IA
-    reasoning: Edge functions e object storage cuidam de projetos, iterações e arquivos de artefato. A geração envia payloads tipados a webhooks de automação que leem do storage e gravam o resultado, mantendo a SPA magra e os pipelines trocáveis.
-  - title: Matriz de dependência de artefatos antes de gerar
-    reasoning: Artefatos derivados exigem documentos upstream validados. Uma matriz tipada bloqueia a geração até as referências existirem, melhorando qualidade e reduzindo runs desperdiçados.
-  - title: Editores TipTap e diff Myers para compare de versões
-    reasoning: TipTap cobre edição markdown/HTML com sanitização de paste; um diff Myers/LCS customizado alimenta o compare lado a lado em documentos grandes sem empilhar uma lib pesada de terceiros.
-  - title: UX de geração assíncrona com polling
-    reasoning: Workflows longos não retornam de forma síncrona. Um contexto de geração com polling atualiza status dos artefatos até conclusão ou falha.
-tradeoffs: Acoplamento a workflows externos de automação significa que mudanças de pipeline podem quebrar o contrato da SPA. Isso é mitigado com payloads tipados e bases de webhook por ambiente. Polling é mais simples que websockets, mas gera ruído de requests em jobs longos. Embutir client secret OIDC na SPA é um cheiro de segurança; a conveniência do password grant troca por um modelo de public client mais fraco, que deveria migrar para um fluxo OIDC público adequado.
-implementation: SPA React/Vite com rotas protegidas, tabelas de projetos, workspace de ideação, upload drag-drop para object storage, editores TipTap e de backlog hierárquico, compare de versões e CI/CD multi-env servido por nginx com health probes.
+  - title: "Supabase para os dados, n8n para a geração"
+    reasoning: "O Supabase guarda projetos, iterações e arquivos. A geração roda em fluxos do n8n, que leem os arquivos e gravam o resultado. O frontend fica leve, e os fluxos podem ser trocados."
+  - title: "Matriz de dependências antes de gerar"
+    reasoning: "Um documento só é gerado quando aqueles em que ele se baseia já foram validados. Isso melhora o resultado e evita execuções perdidas."
+  - title: "Editor TipTap e comparação feita sob medida"
+    reasoning: "O TipTap edita markdown e HTML e limpa o que vem colado de fora. A comparação lado a lado usa o algoritmo de Myers e aguenta documentos grandes sem uma biblioteca pesada."
+  - title: "Geração em segundo plano"
+    reasoning: "Os fluxos demoram, então a tela não fica esperando a resposta. Ela consulta o andamento até a geração terminar ou falhar."
+tradeoffs: "Como a geração depende de fluxos externos, uma mudança neles pode quebrar o frontend. Mensagens com formato definido e um endereço de webhook por ambiente reduzem esse risco. Consultar o andamento é mais simples do que usar websocket, mas gera muitas requisições em tarefas longas."
+implementation: "Aplicação em React e Vite, com rotas protegidas, tabelas de projetos, área de ideação, upload por arrastar e soltar, editores de texto e de backlog e comparação de versões. É servida por nginx, com verificação de saúde, e publicada por CI/CD em mais de um ambiente."
 learnings:
-  - Referências upstream validadas melhoram materialmente a qualidade dos documentos gerados versus gerar só a partir de uploads brutos
-  - Aliases legados de tipos são necessários quando slugs de artefato evoluem em deploys parciais
-  - Contaminação de paste vindas de boundaries de formulário precisa ser removida antes do documento entrar no editor
+  - "Partir de documentos já validados melhora bastante o resultado, em comparação com gerar só a partir dos arquivos brutos"
+  - "Quando um tipo de documento muda de nome, o nome antigo precisa continuar valendo enquanto a atualização não chega a todas as partes"
+  - "Texto colado de outro lugar traz formatação escondida, que precisa sair antes de entrar no editor"
+diagram:
+  description: "O workspace em React pede a geração de um documento. A matriz de dependências só libera o pedido se os documentos anteriores já existirem e estiverem validados. O pipeline de automação lê os arquivos do storage, chama o modelo de IA e grava o resultado, enquanto o workspace consulta o status por polling."
+  highlight: "Em destaque, a matriz de dependências: nenhum documento é gerado antes de os documentos em que ele se baseia estarem validados."
+  nodes:
+    app: { label: "Workspace", detail: "React e TipTap" }
+    gate: { label: "Matriz de dependências", detail: "libera ou bloqueia" }
+    pipeline: { label: "Pipeline", detail: "n8n, assíncrono" }
+    model: { label: "Modelo de IA", detail: "gera o documento" }
+    storage: { label: "Supabase", detail: "arquivos e versões" }
+  trace:
+    - "Alguém pede um documento, e a matriz confere se os anteriores estão validados."
+    - "Se falta algum, o pedido para ali. Se está tudo certo, segue em segundo plano."
+    - "O pipeline lê os arquivos, chama o modelo e grava o documento gerado."
+    - "O workspace acompanha o status e abre a nova versão para edição."
 ---
