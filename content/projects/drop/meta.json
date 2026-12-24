@@ -8,16 +8,13 @@
     "Tailwind CSS 4",
     "shadcn/ui",
     "Recharts",
-    "react-grid-layout",
     "Django 5.2",
-    "DRF",
+    "Django REST Framework",
     "pandas",
     "PostgreSQL",
-    "Google ADK",
-    "Gemini",
     "OpenAI",
+    "Gemini",
     "Cloud Tasks",
-    "GCS",
     "Cloud Run"
   ],
   "status": "live",
@@ -25,11 +22,7 @@
   "order": 3,
   "links": {
     "demo": "https://drop.caldasdev.com.br/",
-    "github": "https://github.com/lucastere10/drop-frontend",
-    "repo": "https://github.com/lucastere10/drop-api"
+    "github": "https://github.com/lucastere10/drop-monorepo"
   },
-  "heroVisual": {
-    "accent": "#6366f1",
-    "background": "linear-gradient(135deg, #0a0a12 0%, #12102a 50%, #0a0a12 100%)"
-  }
+  "cover": "/projects/drop/cover.webp"
 }

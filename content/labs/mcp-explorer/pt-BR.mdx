@@ -1,15 +1,15 @@
 ---
-title: "Explorador MCP"
-summary: "Inspecione uma requisição de agente enquanto ela percorre integrações de servidor MCP e sistemas externos."
-interactionPrompt: "Inspecione cada hop de integração"
+title: "O caminho de uma requisição via MCP"
+shortName: "Rota do MCP"
+summary: "Siga a requisição de um agente pelo servidor MCP até os sistemas que ela consulta."
+interactionPrompt: "Escolha uma etapa"
 narrative:
-  - "Entrou na visão de arquitetura em nível de protocolo."
-  - "Clicou em cada hop e inspecionou o fluxo de payload."
-  - "Compreendeu limites de abstração e roteamento de capacidades."
-  - "Reconheceu a profundidade de infraestrutura interoperável de agentes."
+  - "O agente decide que precisa de uma ferramenta."
+  - "O servidor MCP confere se ele pode usá-la."
+  - "A ferramenta consulta o sistema externo e devolve dados estruturados."
+  - "Cada passo fica registrado, então dá para explicar a resposta."
 demonstrates:
   - "Protocolo MCP"
-  - "Abstração de tools"
-  - "Integração de sistemas"
-  - "Rastreabilidade"
+  - "Contrato de ferramentas"
+  - "Rastreamento da requisição"
 ---

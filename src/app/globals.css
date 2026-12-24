@@ -3,13 +3,18 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* A small laptop: the content loses what is less important to fit. */
+@custom-variant low (@media (min-width: 1024px) and (max-height: 700px));
+
+/* Design rationale and usage rules live in /DESIGN.md. */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-syne);
+  --font-display: var(--font-hammersmith), ui-sans-serif, sans-serif;
+  --font-headline: var(--font-plex), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-cabin), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -27,383 +32,749 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-surface: var(--surface);
-  --color-gold: var(--gold);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-line: var(--brand-line);
+  --color-field: var(--field);
+  --color-field-foreground: var(--field-foreground);
+  --color-track: var(--track);
+  --color-line: var(--line);
+  --color-route: var(--route);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-band-muted: var(--band-muted);
+  --color-band-line: var(--band-line);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
 }
 
+/* Navy for everything that is not a line. Colour belongs to the lines of the
+   map: each one has its own, and carmine is the first of them and the accent of
+   the site. */
 :root {
-  /* Body: warm editorial off-white */
-  --background: oklch(0.987 0.004 85);
-  --foreground: oklch(0.1 0.008 85);
-  --surface: oklch(0.96 0.005 85);
-  --card: oklch(0.975 0.004 85);
-  --card-foreground: oklch(0.1 0.008 85);
-  --popover: oklch(0.975 0.004 85);
-  --popover-foreground: oklch(0.1 0.008 85);
-  --primary: oklch(0.1 0.008 85);
-  --primary-foreground: oklch(0.987 0.004 85);
-  --secondary: oklch(0.93 0.005 85);
-  --secondary-foreground: oklch(0.1 0.008 85);
-  --muted: oklch(0.93 0.005 85);
-  --muted-foreground: oklch(0.47 0.012 85);
-  --accent: oklch(0.93 0.005 85);
-  --accent-foreground: oklch(0.1 0.008 85);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.872 0.008 85);
-  --input: oklch(0.872 0.008 85);
-  /* Amber gold — trust, quality, result */
-  --gold: oklch(0.72 0.145 75);
-  --gold-dim: oklch(0.72 0.145 75 / 0.14);
-  --gold-border: oklch(0.72 0.145 75 / 0.3);
-  --ring: oklch(0.72 0.145 75);
+  --background: #ffffff;
+  --foreground: #0d1f3c;
+  --surface: #f3f5f9;
+  --card: #ffffff;
+  --card-foreground: #0d1f3c;
+  --popover: #ffffff;
+  --popover-foreground: #0d1f3c;
+  --primary: #0d1f3c;
+  --primary-hover: #21406f;
+  --primary-foreground: #ffffff;
+  --secondary: #e8ecf3;
+  --secondary-foreground: #0d1f3c;
+  --muted: #e8ecf3;
+  --muted-foreground: #4d5c76;
+  --accent: #e8ecf3;
+  --accent-foreground: #0d1f3c;
+  --destructive: #b4232f;
+  --border: #dbe1ea;
+  --input: #7b89a0;
+
+  --brand: #b4232f;
+  --brand-soft: #b4232f14;
+  --brand-line: #b4232f73;
+  --ring: #0d1f3c;
+
+  /* A stretch with no line of its own, or not travelled yet. */
+  --track: #c5cedb;
+  /* `line` is a line at rest and `route` the lit stretch of it. Both take the
+     colour of the closest [data-line]; what tells them apart is the width. */
+  --line: var(--track);
+  --route: #b4232f;
+  /* The five lines. `ink` is the same hue, dark enough for text. */
+  --line-agents: #b4232f;
+  --line-agents-ink: #b4232f;
+  --line-payments: #2b66b1;
+  --line-payments-ink: #24589c;
+  --line-products: #bd8416;
+  --line-products-ink: #835806;
+  --line-data: #17807f;
+  --line-data-ink: #106565;
+  --line-backend: #5b3a78;
+  --line-backend-ink: #5b3a78;
+  --field: #0d1f3c;
+  --field-foreground: #ffffff;
+  /* The closing band of the home page and the footer. */
+  --band: #0d1f3c;
+  --band-foreground: #ffffff;
+  --band-muted: #b4c1d6;
+  --band-line: #33476c;
+
+  --status-ok: #2c7a56;
+  --status-warn: #96620c;
+  --status-off: #7b89a0;
+
   --header-height: 3.5rem;
-  /* Hero — light mode palette (aligned with site background, slightly darker) */
-  --hero-bg: oklch(0.972 0.005 85);
-  --hero-panel: oklch(0.982 0.004 85 / 0.88);
-  --hero-border: oklch(0.872 0.008 85 / 0.65);
-  --hero-text: oklch(0.1 0.008 85);
-  --hero-muted: oklch(0.47 0.012 85);
-  --hero-grid-dot: oklch(0.35 0.02 85 / 0.16);
-  --hero-glow-1: radial-gradient(
-    circle,
-    oklch(0.72 0.145 75 / 0.12) 0%,
-    transparent 70%
-  );
-  --hero-glow-2: radial-gradient(
-    circle,
-    oklch(0.93 0.005 85 / 0.35) 0%,
-    transparent 70%
-  );
-  --hero-chip-bg: oklch(0.96 0.005 85 / 0.72);
-  /* Status indicator colors */
-  --status-green: oklch(0.72 0.18 145);
-  --status-amber: oklch(0.72 0.145 75);
-  --status-offline: oklch(0.55 0.02 85);
-  --radius: 0.5rem;
+  --footer-height: 3.5rem;
+  /* The margin of every page: 5% of the window. Past 130rem of content it takes
+     all the extra room. */
+  --gutter: 1.25rem;
+  --radius: 0.375rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: max(2rem, 5vw, (100vw - 130rem) / 2);
+  }
 }
 
 html.dark {
-  /* Navy-deep dark palette */
-  --background: oklch(0.115 0.028 265);
-  --foreground: oklch(0.93 0.005 85);
-  --surface: oklch(0.145 0.025 265);
-  --card: oklch(0.145 0.025 265);
-  --card-foreground: oklch(0.93 0.005 85);
-  --popover: oklch(0.145 0.025 265);
-  --popover-foreground: oklch(0.93 0.005 85);
-  --primary: oklch(0.93 0.005 85);
-  --primary-foreground: oklch(0.115 0.028 265);
-  --secondary: oklch(0.185 0.022 265);
-  --secondary-foreground: oklch(0.93 0.005 85);
-  --muted: oklch(0.185 0.022 265);
-  --muted-foreground: oklch(0.58 0.02 265);
-  --accent: oklch(0.185 0.022 265);
-  --accent-foreground: oklch(0.93 0.005 85);
-  --border: oklch(0.22 0.025 265);
-  --input: oklch(0.22 0.025 265);
-  --ring: oklch(0.72 0.145 75);
-  /* Hero — dark mode palette (aligned with site background, slightly darker) */
-  --hero-bg: oklch(0.102 0.028 265);
-  --hero-panel: oklch(0.115 0.028 265 / 0.88);
-  --hero-border: oklch(0.22 0.025 265);
-  --hero-text: oklch(0.93 0.005 85);
-  --hero-muted: oklch(0.58 0.02 265);
-  --hero-grid-dot: oklch(0.84 0.01 85 / 0.14);
-  --hero-glow-1: radial-gradient(
-    circle,
-    oklch(0.5 0.15 250 / 0.14) 0%,
-    transparent 70%
-  );
-  --hero-glow-2: radial-gradient(
-    circle,
-    oklch(0.72 0.145 75 / 0.12) 0%,
-    transparent 70%
-  );
-  --hero-chip-bg: oklch(0.135 0.028 265 / 0.72);
-  --status-green: oklch(0.72 0.18 145);
-  --status-amber: oklch(0.72 0.145 75);
-  --status-offline: oklch(0.58 0.02 265);
+  --background: #0e1a2e;
+  --foreground: #f1f5fa;
+  --surface: #15243d;
+  --card: #0e1a2e;
+  --card-foreground: #f1f5fa;
+  --popover: #15243d;
+  --popover-foreground: #f1f5fa;
+  --primary: #f1f5fa;
+  --primary-hover: #cfdaea;
+  --primary-foreground: #0e1a2e;
+  --secondary: #1f3150;
+  --secondary-foreground: #f1f5fa;
+  --muted: #1f3150;
+  --muted-foreground: #a9b7cb;
+  --accent: #1f3150;
+  --accent-foreground: #f1f5fa;
+  --destructive: #ff8a8f;
+  --border: #263a5b;
+  --input: #6d80a0;
+
+  --brand: #f4656e;
+  --brand-soft: #f4656e24;
+  --brand-line: #f4656e8c;
+  --ring: #f1f5fa;
+
+  --track: #3a4f73;
+  --route: #d9434e;
+  --line-agents: #d9434e;
+  --line-agents-ink: #f4656e;
+  --line-payments: #5e9bec;
+  --line-payments-ink: #84b4f5;
+  --line-products: #d9a441;
+  --line-products-ink: #e3b357;
+  --line-data: #3fb0a8;
+  --line-data-ink: #5fc7bf;
+  --line-backend: #9d7cc9;
+  --line-backend-ink: #bb9fe2;
+  --field: #f1f5fa;
+  --field-foreground: #0e1a2e;
+  --band: #091222;
+  --band-foreground: #f1f5fa;
+  --band-muted: #a9b7cb;
+  --band-line: #263a5b;
+
+  --status-ok: #7fd0a8;
+  --status-warn: #edbd6b;
+  --status-off: #8b9bb5;
+}
+
+/* Everything inside takes the colour of the line: the line, lit stations,
+   links and markers. */
+[data-line="agents"] {
+  --line: var(--line-agents);
+  --line-ink: var(--line-agents-ink);
+}
+[data-line="payments"] {
+  --line: var(--line-payments);
+  --line-ink: var(--line-payments-ink);
+}
+[data-line="products"] {
+  --line: var(--line-products);
+  --line-ink: var(--line-products-ink);
+}
+[data-line="data"] {
+  --line: var(--line-data);
+  --line-ink: var(--line-data-ink);
+}
+[data-line="backend"] {
+  --line: var(--line-backend);
+  --line-ink: var(--line-backend-ink);
+}
+[data-line] {
+  --route: var(--line);
+  --brand: var(--line-ink);
+  --brand-line: color-mix(in oklab, var(--line-ink) 45%, transparent);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-    font-feature-settings:
-      "rlig" 1,
-      "calt" 1,
-      "ss01" 1;
+    @apply border-border;
   }
   html {
     @apply font-sans;
+    font-synthesis: none;
     scroll-behavior: smooth;
+    scroll-padding-top: var(--header-height);
+    scrollbar-color: var(--input) transparent;
   }
-  /* Typography scale */
+  /* From here up a page is a set of screens. Type and spacing follow the window
+     in both directions, so that each one fits. */
+  @media (min-width: 1024px) {
+    html {
+      font-size: clamp(87.5%, min(56.25% + 0.36vw, 1.75svh), 125%);
+      scroll-snap-type: y proximity;
+    }
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
   h1,
   h2,
   h3,
-  h4,
-  h5,
-  h6 {
-    @apply tracking-tight;
+  h4 {
+    text-wrap: balance;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--field);
+    color: var(--field-foreground);
+  }
+  input,
+  textarea {
+    caret-color: var(--brand);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* Every page shares one left edge with the header. */
+  .page {
+    width: 100%;
+    padding-inline: var(--gutter);
+  }
+
+  /* One part of a page. On a computer it takes the whole window below the
+     header, with its content in the middle, and scrolling stops at it. */
+  .screen {
+    position: relative;
+    padding-block: 3rem;
+  }
+  .screen:focus {
+    outline: none;
+  }
+  @media (min-width: 1024px) {
+    .screen {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: calc(100svh - var(--header-height));
+      padding-block: 1.5rem;
+      scroll-snap-align: start;
+    }
+    /* Room for the button that goes to the next one. */
+    .screen:has(> .next-screen) {
+      padding-bottom: 4.5rem;
+    }
+    @media (max-height: 700px) {
+      .screen {
+        padding-block: 0.75rem;
+      }
+    }
+    /* The last one shares the window with the footer. */
+    .screen-last {
+      min-height: calc(100svh - var(--header-height) - var(--footer-height));
+    }
+  }
+
+  /* A lab: scenario and controls in one row, log and steps in another. */
+  .lab-demo {
+    display: grid;
+    gap: 1.5rem 2rem;
+  }
+  .lab-demo > * {
+    min-width: 0;
+  }
+  @media (min-width: 1280px) {
+    .lab-demo {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .lab-demo > * {
+      grid-column: 1 / -1;
+    }
+    .lab-demo > .lab-scenario,
+    .lab-demo > .lab-console {
+      grid-column: span 5;
+    }
+    .lab-demo > .lab-controls,
+    .lab-demo > .lab-console + * {
+      grid-column: span 7;
+    }
+    .lab-demo > .lab-controls {
+      align-self: end;
+    }
+  }
+
+  /* Quiet on purpose: the content of the screen comes first. */
+  .next-screen {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    width: fit-content;
+    min-height: 2.75rem;
+    margin: 2.5rem auto 0;
+    padding: 0.25rem 0.5rem;
+    color: var(--muted-foreground);
+    font-weight: 500;
+    line-height: 1;
+    transition: color 200ms ease-out;
+  }
+  .next-screen:hover {
+    color: var(--foreground);
+  }
+  /* Points down twice when the screen shows up, and again under the mouse. */
+  [data-enter="play"] > .next-screen svg {
+    animation: nudge 1.2s ease-in-out 1.5s 2;
+  }
+  .next-screen:hover svg {
+    animation: nudge 1.2s ease-in-out infinite;
+  }
+  @keyframes nudge {
+    50% {
+      transform: translateY(0.25rem);
+    }
+  }
+  @media (min-width: 1024px) {
+    .next-screen {
+      position: absolute;
+      bottom: 1rem;
+      left: 50%;
+      margin: 0;
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Hammersmith One has a single weight. Size does the work. */
+  .display,
+  .title-1,
+  .title-2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+  .display {
+    font-size: clamp(3rem, 14vw, 4.75rem);
+    line-height: 0.96;
+    letter-spacing: -0.03em;
+  }
+  /* The promise the site opens with. On a computer it takes two lines as wide as
+     the question field, so the text on the left reads as one block and the rest
+     of the screen belongs to the map. */
+  .headline {
+    font-family: var(--font-headline);
+    font-size: clamp(2.125rem, 9.4vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+  @media (min-width: 1024px) {
+    .headline {
+      font-size: 2.25rem;
+    }
+  }
+  .title-1 {
+    font-size: clamp(2.125rem, 4vw, 2.875rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+  .title-2 {
+    font-size: clamp(1.5rem, 2vw, 1.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+  }
+  .title-3 {
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .lead {
+    font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+    line-height: 1.5;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease-out,
+      border-color 160ms ease-out,
+      color 160ms ease-out;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .btn:active:not(:disabled) {
+    scale: 0.98;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+  .btn-secondary {
+    border-color: var(--input);
+    color: var(--foreground);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--foreground);
+    background: var(--surface);
+  }
+
+  .link {
+    color: var(--foreground);
+    font-weight: 500;
+    text-decoration-line: underline;
+    text-decoration-color: var(--brand-line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition:
+      color 160ms ease-out,
+      text-decoration-color 160ms ease-out;
+  }
+  .link:hover {
+    color: var(--brand);
+    text-decoration-color: currentColor;
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    background: var(--background);
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem;
+    color: var(--foreground);
+  }
+  .field-input::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  .field-input:focus-visible {
+    outline-offset: 0;
+    border-radius: var(--radius);
+  }
+
+  /* Small text label for controls and data. Sentence case, never tracked. */
+  .label {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--muted-foreground);
   }
 }
 
 @layer utilities {
-  /* ── Body section fade-up ─────────────────────────── */
-  .animate-fade-up {
-    animation: fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* ── Lines and stations ──────────────────────────── */
+  .track {
+    fill: none;
+    stroke: var(--track);
+    stroke-linejoin: round;
+    stroke-linecap: butt;
   }
-  @keyframes fade-up {
+  .line {
+    fill: none;
+    stroke: var(--line);
+    stroke-linejoin: round;
+  }
+  .route {
+    fill: none;
+    stroke: var(--route);
+    stroke-linejoin: round;
+  }
+  /* Draws itself. Needs pathLength="1" on the element. */
+  .route-draw {
+    stroke-dasharray: 1;
+    animation: route-draw 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes route-draw {
     from {
-      opacity: 0;
-      transform: translateY(16px);
+      stroke-dashoffset: 1;
     }
     to {
-      opacity: 1;
-      transform: translateY(0);
+      stroke-dashoffset: 0;
     }
   }
-
-  /* ── Hero staggered entry ─────────────────────────── */
-  .hero-fade-0 {
-    animation: hero-fade-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
-  }
-  .hero-fade-1 {
-    animation: hero-fade-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
-  }
-  .hero-fade-2 {
-    animation: hero-fade-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
-  }
-  .hero-fade-3 {
-    animation: hero-fade-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
-  }
-  .hero-fade-4 {
-    animation: hero-fade-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 400ms both;
-  }
-  .hero-fade-5 {
-    animation: hero-fade-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 500ms both;
-  }
-  @keyframes hero-fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(28px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* ── Hero panel slide from right ─────────────────── */
-  .hero-panel-in {
-    animation: panel-slide 0.85s cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
-  }
-  @keyframes panel-slide {
-    from {
-      opacity: 0;
-      transform: translateX(36px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  .hero-panel-float {
-    animation: hero-panel-float 7.5s ease-in-out 1s infinite;
-  }
-  @keyframes hero-panel-float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-8px);
-    }
-  }
-
-  .hero-grid-drift {
-    animation: hero-grid-drift 12s linear infinite;
-  }
-  @keyframes hero-grid-drift {
-    0% {
-      transform: translate3d(0, 0, 0);
-    }
-    100% {
-      transform: translate3d(16px, 16px, 0);
-    }
-  }
-
-  .animate-hero-orb-a {
-    animation: hero-orb-a 13s ease-in-out infinite;
-  }
-  .animate-hero-orb-b {
-    animation: hero-orb-b 15s ease-in-out infinite;
-  }
-  @keyframes hero-orb-a {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    50% {
-      transform: translate3d(16px, -14px, 0) scale(1.06);
-    }
-  }
-  @keyframes hero-orb-b {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    50% {
-      transform: translate3d(-14px, 12px, 0) scale(1.05);
-    }
-  }
-
-  /* ── Status dot pulse glow ───────────────────────── */
-  .animate-pulse-dot {
-    animation: pulse-dot 2.4s ease-in-out infinite;
-  }
-  @keyframes pulse-dot {
-    0%,
-    100% {
-      box-shadow: 0 0 0 0 oklch(0.72 0.18 145 / 0.6);
-    }
-    50% {
-      box-shadow: 0 0 0 5px oklch(0.72 0.18 145 / 0);
-    }
-  }
-
-  /* ── Cursor blink ────────────────────────────────── */
-  .animate-blink {
-    animation: blink 1.1s step-start infinite;
-  }
-  @keyframes blink {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0;
-    }
-  }
-
-  /* ── Scroll bounce indicator ─────────────────────── */
-  .animate-scroll-bounce {
-    animation: scroll-bounce 1.6s ease-in-out infinite;
-  }
-  @keyframes scroll-bounce {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(6px);
-    }
-  }
-
-  /* ── Content width helpers ───────────────────────── */
-  .content-width {
-    max-width: 48rem;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .content-width-wide {
-    max-width: 80rem;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  /* ── Mono text ───────────────────────────────────── */
-  .text-mono {
-    font-family: var(--font-geist-mono), monospace;
-    font-feature-settings: "tnum" 1;
-  }
-
-  /* ── Section label ───────────────────────────────── */
-  .section-label {
-    font-family: var(--font-geist-mono), monospace;
-    font-size: 0.65rem;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-    font-feature-settings: "tnum" 1;
-  }
-
-  /* ── Gold badge pill ─────────────────────────────── */
-  .badge-gold {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
+  .station {
     border-radius: 999px;
-    padding: 0.125rem 0.625rem;
-    font-family: var(--font-geist-mono), monospace;
-    font-size: 0.6rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    background-color: var(--gold-dim);
-    color: var(--gold);
-    border: 1px solid var(--gold-border);
+    border: 0.1875rem solid var(--foreground);
+    background: var(--background);
+    transition:
+      background-color 200ms ease-out,
+      border-color 200ms ease-out,
+      transform 200ms ease-out;
+  }
+  .station[data-state="key"] {
+    background: var(--foreground);
+  }
+  .station[data-state="active"] {
+    border-color: var(--route);
+    background: var(--route);
   }
 
-  .labs-grid-bg {
-    background-image:
-      linear-gradient(
-        to right,
-        oklch(0.5 0.02 260 / 0.07) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        oklch(0.5 0.02 260 / 0.07) 1px,
-        transparent 1px
-      );
-    background-size: 28px 28px;
+  /* Picked by the answer: in the colour of its line, with a white center and a
+     halo that stays. It pulses a few times, one station after the other. */
+  .station[data-state="picked"] {
+    --wait: calc(max(var(--n, 0), 0) * 0.25s);
+  }
+  .station[data-state="picked"]::before,
+  .station[data-state="picked"]::after {
+    content: "";
+    position: absolute;
+    inset: -0.21875rem;
+    border-radius: 999px;
+  }
+  .station[data-state="picked"]::before {
+    background: radial-gradient(
+      circle closest-side,
+      #fff 0 40%,
+      var(--route) 47%
+    );
+    /* The ring keeps it apart from a line of the same colour. */
+    box-shadow:
+      0 0 0 0.125rem var(--background),
+      0 0 0 0.4375rem color-mix(in srgb, var(--route) 30%, transparent);
+    animation: picked 0.45s cubic-bezier(0.16, 1, 0.3, 1) var(--wait) backwards;
+  }
+  .station[data-state="picked"]::after {
+    border: 0.1875rem solid var(--route);
+    opacity: 0;
+    animation: pulse-out 1.6s ease-out calc(var(--wait) + 0.2s) 5;
+  }
+  @keyframes picked {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+  @keyframes pulse-out {
+    from {
+      opacity: 0.9;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 2.8;
+    }
   }
 
-  .anim-flow-pulse {
-    animation: flow-pulse 1.2s ease-in-out infinite;
-  }
-  @keyframes flow-pulse {
-    0%,
-    100% {
-      box-shadow: 0 0 0 0 oklch(0.72 0.145 75 / 0);
+  /* ── Entrances ───────────────────────────────────────
+     One idea: the line is built, and things show up when it reaches them. They
+     play inside a `[data-enter]`: the first screen of a page has it from the
+     server, the others get it from ScreenMotion when they come into view.
+     Without it everything is simply there. `--d` is the delay, `--t` the
+     duration. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-enter]
+      :is(
+        .m-draw,
+        .m-arrive,
+        .m-fade,
+        .m-rise,
+        .m-wipe,
+        .m-wipe-down,
+        .m-grow-x,
+        .m-grow-y,
+        .m-unmask,
+        .m-stop,
+        .m-each > *
+      ) {
+      animation: var(--m) var(--t, 0.6s) cubic-bezier(0.16, 1, 0.3, 1)
+        var(--d, 0s) backwards;
     }
-    50% {
-      box-shadow: 0 0 0 6px oklch(0.72 0.145 75 / 0.16);
+    /* On its way into view: held at the first frame. */
+    [data-enter="armed"] * {
+      animation-play-state: paused;
+    }
+    /* What is drawn has the pace that src/lib/motion.ts counts on. */
+    [data-enter] :is(.m-draw, .m-wipe, .m-wipe-down, .m-grow-x) {
+      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    }
+    /* Needs pathLength="1". */
+    .m-draw {
+      --m: draw;
+    }
+    .m-arrive {
+      --m: arrive;
+      --t: 0.4s;
+    }
+    .m-fade {
+      --m: fade;
+      --t: 0.4s;
+    }
+    .m-rise {
+      --m: rise;
+    }
+    /* A word that comes up from behind its own line. */
+    .m-unmask {
+      --m: unmask;
+      --t: 0.8s;
+    }
+    /* The full stop of the headline: lit when it arrives, as a station. */
+    .m-stop {
+      --m: stop;
+      --t: 0.9s;
+    }
+    /* Every child, one after the other, from `--after` on. */
+    .m-each > * {
+      --m: rise;
+      --d: var(--after, 0s);
+    }
+    .m-each > :nth-child(2) {
+      --d: calc(var(--after, 0s) + 0.08s);
+    }
+    .m-each > :nth-child(3) {
+      --d: calc(var(--after, 0s) + 0.16s);
+    }
+    .m-each > :nth-child(n + 4) {
+      --d: calc(var(--after, 0s) + 0.24s);
+    }
+    .m-wipe {
+      --m: wipe;
+      --t: 0.8s;
+    }
+    .m-wipe-down {
+      --m: wipe-down;
+      --t: 0.8s;
+    }
+    .m-grow-x {
+      --m: grow-x;
+      transform-origin: left;
+    }
+    .m-grow-y {
+      --m: grow-y;
+      transform-origin: top;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      scale: 0.3;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+  /* The clip moves up with the word, so its edge stays on the line. */
+  @keyframes unmask {
+    from {
+      translate: 0 100%;
+      clip-path: inset(-0.25em -0.25em 100% -0.25em);
+    }
+    to {
+      translate: 0 0;
+      clip-path: inset(-0.25em);
+    }
+  }
+  @keyframes stop {
+    from {
+      scale: 0;
+      color: var(--route);
+    }
+    45% {
+      scale: 1;
+      color: var(--route);
+    }
+  }
+  /* The negative insets leave room for what is drawn outside the box. */
+  @keyframes wipe {
+    from {
+      clip-path: inset(-1.5rem 100% -1.5rem -1.5rem);
+    }
+    to {
+      clip-path: inset(-1.5rem);
+    }
+  }
+  @keyframes wipe-down {
+    from {
+      clip-path: inset(-1.5rem -1.5rem 100% -1.5rem);
+    }
+    to {
+      clip-path: inset(-1.5rem);
+    }
+  }
+  @keyframes grow-x {
+    from {
+      scale: 0 1;
+    }
+  }
+  @keyframes grow-y {
+    from {
+      scale: 1 0;
     }
   }
 
-  .anim-alert-flash {
-    animation: alert-flash 1.3s ease-in-out infinite;
-  }
-  @keyframes alert-flash {
-    0%,
-    100% {
-      filter: saturate(1);
+  /* The screen being left fades out with the scroll, and comes back with it.
+     Only while scrolling: a running animation costs the text its sharpness. */
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      [data-scrolling] .screen {
+        animation: leave linear both;
+        animation-timeline: view();
+        animation-range: exit 5% exit 75%;
+      }
     }
-    50% {
-      filter: saturate(1.2) brightness(1.05);
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
     }
   }
 
+  /* ── Labs ────────────────────────────────────────── */
   .anim-metric-pop {
     animation: metric-pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   @keyframes metric-pop {
     from {
-      transform: scale(0.98);
       opacity: 0.72;
     }
     to {
-      transform: scale(1);
       opacity: 1;
     }
   }
@@ -422,71 +793,11 @@ html.dark {
     }
   }
 
-  /* ── Split overlay entrance ──────────────────────── */
-  .animate-split-in {
-    animation: split-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* ── Chat overlay ────────────────────────────────── */
+  .animate-chat-in {
+    animation: chat-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  @keyframes split-in {
-    from {
-      opacity: 0;
-      transform: scale(0.985);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  /* ── Chat panel slide from left ──────────────────── */
-  .animate-chat-panel-in {
-    animation: chat-panel-in 0.52s cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
-  }
-  @keyframes chat-panel-in {
-    from {
-      opacity: 0;
-      transform: translateX(-18px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  /* ── Content panel slide from right ─────────────── */
-  .animate-content-panel-in {
-    animation: content-panel-in 0.52s cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
-  }
-  @keyframes content-panel-in {
-    from {
-      opacity: 0;
-      transform: translateX(18px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  /* ── Individual chat message entry ──────────────── */
-  .animate-message-in {
-    animation: message-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  @keyframes message-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* ── Content panel card reveal ───────────────────── */
-  .content-panel-in {
-    animation: content-panel-card-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
-  }
-  @keyframes content-panel-card-in {
+  @keyframes chat-in {
     from {
       opacity: 0;
       transform: translateY(12px);
@@ -498,32 +809,40 @@ html.dark {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .animate-fade-up,
-    .hero-fade-0,
-    .hero-fade-1,
-    .hero-fade-2,
-    .hero-fade-3,
-    .hero-fade-4,
-    .hero-fade-5,
-    .hero-panel-in,
-    .hero-panel-float,
-    .animate-pulse-dot,
-    .animate-blink,
-    .animate-scroll-bounce,
-    .hero-grid-drift,
-    .animate-hero-orb-a,
-    .animate-hero-orb-b,
-    .anim-flow-pulse,
-    .anim-alert-flash,
+    html {
+      scroll-behavior: auto;
+    }
     .anim-metric-pop,
     .anim-fade-in-line,
-    .animate-split-in,
-    .animate-chat-panel-in,
-    .animate-content-panel-in,
-    .animate-message-in,
-    .content-panel-in {
+    .animate-chat-in {
       animation: none !important;
-      transform: none !important;
+    }
+    .route-draw {
+      animation: none !important;
+      stroke-dashoffset: 0;
+    }
+    .station {
+      transition: none !important;
+    }
+    .next-screen svg,
+    .station::before,
+    .station::after {
+      animation: none !important;
     }
   }
+}
+
+/* React Flow (data pipeline lab) ships its own light palette. */
+.react-flow {
+  --xy-controls-button-background-color: var(--background);
+  --xy-controls-button-background-color-hover: var(--secondary);
+  --xy-controls-button-color: var(--foreground);
+  --xy-controls-button-color-hover: var(--foreground);
+  --xy-controls-button-border-color: var(--border);
+  --xy-attribution-background-color: transparent;
+}
+
+.react-flow .react-flow__attribution a {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
 }

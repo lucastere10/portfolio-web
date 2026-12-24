@@ -1,13 +1,73 @@
 {
   "slug": "transactional-email-microservice",
   "domain": "Backend Engineering",
-  "stack": [
-    "Python",
-    "RabbitMQ",
-    "SMTP",
-    "Docker",
-    "FastAPI"
-  ],
+  "stack": ["Python", "RabbitMQ", "SMTP", "Docker", "FastAPI"],
   "featured": false,
-  "order": 4
+  "order": 6,
+  "diagram": {
+    "key": "queue",
+    "nodes": [
+      {
+        "id": "products",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "queue",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "consumer",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "templates",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "smtp",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "dlq",
+        "col": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "products",
+        "to": "queue",
+        "async": true
+      },
+      {
+        "from": "queue",
+        "to": "consumer",
+        "async": true
+      },
+      {
+        "from": "templates",
+        "to": "consumer"
+      },
+      {
+        "from": "consumer",
+        "to": "smtp"
+      },
+      {
+        "from": "consumer",
+        "to": "dlq",
+        "async": true
+      }
+    ],
+    "trace": [
+      ["products", "queue"],
+      ["queue", "consumer", "templates"],
+      ["consumer", "smtp"],
+      ["consumer", "dlq"]
+    ]
+  }
 }

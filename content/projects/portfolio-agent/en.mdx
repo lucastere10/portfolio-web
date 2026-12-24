@@ -1,0 +1,36 @@
+---
+name: "Portfolio agent"
+shortName: "Site agent"
+category: "AI agent"
+tagline: "The agent that answers questions about my work on this site."
+overview: "People visiting a portfolio usually have one specific question and little time. This agent answers in Portuguese or English and points to the right case or project. It runs as its own service, on Google ADK and FastAPI, and only the site's server talks to it: the browser never reaches the agent directly."
+highlights:
+  - "Knowledge base generated from the same content shown on the site, with a check that fails when the two drift apart"
+  - "Lexical search over the catalog, with no vector database, because the collection is small and results stay easy to explain and test"
+  - "More than one model provider, with automatic fallback when one of them fails"
+  - "Tests that run without calling any model, in CI as well"
+features:
+  - "Conversation with session context for up to 30 minutes"
+  - "Classifies what the question is about before searching"
+  - "Recommends cases, projects and labs along with the answer"
+  - "Rate limiting and origin checks on the site's server"
+technicalNotes: "The browser calls a Next.js route, which checks origin and usage limits and only then talks to the FastAPI service on Cloud Run. The ADK orchestrator uses catalog search as a tool: tokenization, known phrases and per-field weights, preferring case studies when the question is about experience. A script reads the site's content files and generates the agent's knowledge base."
+learnings:
+  - "Generating the knowledge base from the site's content keeps the agent from telling a different story than the page"
+  - "With a small collection, well-tuned lexical search does the job without the cost of running embeddings"
+diagram:
+  description: "The chat in the browser calls a route on the site itself, which checks origin and usage limits and forwards the question to the agent, built with ADK and FastAPI. The agent searches the catalog, which is generated from the site's content, and uses a language model, with automatic provider fallback, to write the answer."
+  highlight: "Highlighted, catalog search: the agent answers from the same content you see on the site's pages."
+  nodes:
+    chat: { label: "Chat", detail: "in the browser" }
+    bff: { label: "Site server", detail: "origin and usage limits" }
+    agent: { label: "Agent", detail: "ADK and FastAPI" }
+    retrieval: { label: "Catalog search", detail: "lexical, no embeddings" }
+    models: { label: "Models", detail: "OpenAI or Gemini" }
+    content: { label: "Site content", detail: "generates the base" }
+  trace:
+    - "The question reaches the site server, which checks its origin and the usage limit."
+    - "The agent takes the question and searches the catalog for what has been published."
+    - "A model writes the answer with what the search found."
+    - "The answer returns to the conversation with links to the pages."
+---

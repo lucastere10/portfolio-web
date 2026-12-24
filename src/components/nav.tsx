@@ -1,40 +1,45 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Moon, Sun } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "@wrksz/themes/client";
 import { trackLabsEvent } from "@/lib/analytics/labs-analytics";
 import { Link, usePathname } from "@/i18n/navigation";
+import {
+  GITHUB_URL,
+  GitHubIcon,
+  LINKEDIN_URL,
+  LinkedInIcon,
+} from "@/components/profile-links";
+import { cn } from "@/lib/utils";
 
-function GitHubIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="h-4 w-4 fill-current"
-    >
-      <path d="M12 .5A12 12 0 0 0 8.2 23.9c.6.1.8-.3.8-.6v-2.2c-3.4.7-4.1-1.5-4.1-1.5-.6-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.4 1 .1-.8.4-1.3.7-1.7-2.7-.3-5.6-1.3-5.6-6 0-1.3.5-2.4 1.2-3.3-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17 5 18 5.3 18 5.3c.6 1.6.2 2.9.1 3.2.8.9 1.2 2 1.2 3.3 0 4.7-2.9 5.7-5.7 6 .5.4.8 1.1.8 2.3v3.3c0 .4.2.7.8.6A12 12 0 0 0 12 .5Z" />
-    </svg>
-  );
-}
+const ICON_BUTTON =
+  "inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-foreground cursor-pointer";
 
-function LinkedInIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="h-4 w-4 fill-current"
-    >
-      <path d="M20.4 20.4h-3.6v-5.7c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3v5.8H9.1V9h3.4v1.6h.1c.5-.9 1.6-1.9 3.4-1.9 3.7 0 4.4 2.4 4.4 5.6v6.1ZM5 7.4a2.1 2.1 0 1 1 0-4.3 2.1 2.1 0 0 1 0 4.3Zm1.8 13H3.2V9h3.6v11.4Z" />
-    </svg>
-  );
-}
+const trackNav = (href: string) =>
+  trackLabsEvent({ labSlug: "nav", action: "nav_click", label: href });
+const trackExternal = (label: string) =>
+  trackLabsEvent({ labSlug: "nav", action: "external_link", label });
 
 export function Nav() {
   const pathname = usePathname();
   const locale = useLocale();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const t = useTranslations("nav");
+  /* The menu belongs to the page it was opened on, so navigating closes it. */
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const menuOpen = menuPath === pathname;
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuPath(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
   const links = [
     { href: "/work" as const, label: t("work") },
     { href: "/projects" as const, label: t("projects") },
@@ -42,107 +47,148 @@ export function Nav() {
     { href: "/about" as const, label: t("about") },
     { href: "/contact" as const, label: t("contact") },
   ];
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
   const otherLocale = locale === "pt-BR" ? "en" : "pt-BR";
-  const otherLabel = otherLocale === "pt-BR" ? "PT" : "EN";
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/85 backdrop-blur-md">
-      <div className="content-width-wide px-6">
-        <div className="flex h-14 items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-tight text-foreground transition-colors hover:text-[var(--gold)]"
+    <header className="sticky top-0 z-40 w-full bg-background shadow-[0_1px_0_var(--border)]">
+      <div className="page flex h-(--header-height) items-center justify-between gap-4">
+        <Link
+          href="/"
+          className="-mx-2 rounded-md px-2 py-2 font-display text-xl tracking-[-0.01em] text-foreground transition-colors hover:text-brand"
+        >
+          {t("brand")}
+        </Link>
+
+        <div className="flex items-center gap-1">
+          <nav
+            aria-label={t("main")}
+            className="mr-3 hidden items-center gap-1 md:flex"
           >
-            {t("brand")}
+            {links.map(({ href, label }) => {
+              const active = isActive(href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => trackNav(href)}
+                  className={cn(
+                    "rounded-md px-3 py-2 text-base font-medium transition-colors",
+                    active
+                      ? "text-foreground underline decoration-brand decoration-2 underline-offset-8"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <Link
+            href={pathname}
+            locale={otherLocale}
+            hrefLang={otherLocale}
+            lang={otherLocale}
+            aria-label={t("switchLanguage")}
+            className={cn(ICON_BUTTON, "text-[0.9375rem] font-medium")}
+          >
+            {otherLocale === "pt-BR" ? "PT" : "EN"}
           </Link>
-
-          <div className="flex items-center gap-3">
-            <nav className="hidden md:flex items-center gap-8">
-              {links.map(({ href, label }) => {
-                const active =
-                  pathname === href || pathname.startsWith(`${href}/`);
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    onClick={() =>
-                      trackLabsEvent({
-                        labSlug: "nav",
-                        action: "nav_click",
-                        label: href,
-                      })
-                    }
-                    className={`relative text-sm transition-colors ${
-                      active
-                        ? "text-foreground font-medium"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {label}
-                    {active && (
-                      <span
-                        className="absolute -bottom-[1px] left-0 right-0 h-[1px]"
-                        style={{ backgroundColor: "var(--gold)" }}
-                      />
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            <div className="flex items-center gap-1.5 pl-2 ml-1 border-l border-border/70">
-              <Link
-                href={pathname}
-                locale={otherLocale}
-                aria-label={t("ariaLanguage")}
-                className="inline-flex h-9 items-center px-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground/70 transition-colors hover:text-muted-foreground"
-              >
-                {otherLabel}
-              </Link>
-              <a
-                href="https://github.com/lucastere10"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-                onClick={() =>
-                  trackLabsEvent({
-                    labSlug: "nav",
-                    action: "external_link",
-                    label: "github",
-                  })
-                }
-                className="inline-flex h-9 w-9 items-center justify-center rounded border border-border text-muted-foreground transition-colors hover:text-foreground hover:border-foreground"
-              >
-                <GitHubIcon />
-              </a>
-              <a
-                href="https://linkedin.com/in/lucas-caldas50"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                onClick={() =>
-                  trackLabsEvent({
-                    labSlug: "nav",
-                    action: "external_link",
-                    label: "linkedin",
-                  })
-                }
-                className="inline-flex h-9 w-9 items-center justify-center rounded border border-border text-muted-foreground transition-colors hover:text-foreground hover:border-foreground"
-              >
-                <LinkedInIcon />
-              </a>
-              <button
-                type="button"
-                aria-label={t("ariaTheme")}
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                className="inline-flex h-9 w-9 items-center justify-center rounded border border-border text-muted-foreground transition-colors hover:text-foreground hover:border-foreground cursor-pointer"
-              >
-                <Sun className="h-4 w-4 dark:hidden" />
-                <Moon className="hidden h-4 w-4 dark:block" />
-              </button>
-            </div>
-          </div>
+          <button
+            type="button"
+            aria-label={t("toggleTheme")}
+            onClick={() =>
+              setTheme(resolvedTheme === "dark" ? "light" : "dark")
+            }
+            className={ICON_BUTTON}
+          >
+            <Moon aria-hidden="true" className="h-5 w-5 dark:hidden" />
+            <Sun aria-hidden="true" className="hidden h-5 w-5 dark:block" />
+          </button>
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            onClick={() => trackExternal("github")}
+            className={cn(ICON_BUTTON, "hidden md:inline-flex")}
+          >
+            <GitHubIcon />
+          </a>
+          <a
+            href={LINKEDIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            onClick={() => trackExternal("linkedin")}
+            className={cn(ICON_BUTTON, "-mr-3 hidden md:inline-flex")}
+          >
+            <LinkedInIcon />
+          </a>
+          <button
+            type="button"
+            aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuPath(menuOpen ? null : pathname)}
+            className={cn(ICON_BUTTON, "-mr-2.5 text-foreground md:hidden")}
+          >
+            {menuOpen ? (
+              <X aria-hidden="true" className="h-6 w-6" />
+            ) : (
+              <Menu aria-hidden="true" className="h-6 w-6" />
+            )}
+          </button>
         </div>
+      </div>
+
+      <div
+        id="mobile-menu"
+        hidden={!menuOpen}
+        className="border-t border-border bg-background md:hidden"
+      >
+        <nav aria-label={t("main")} className="page flex flex-col py-4">
+          {links.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={isActive(href) ? "page" : undefined}
+              onClick={() => {
+                trackNav(href);
+                setMenuPath(null);
+              }}
+              className={cn(
+                "py-3 text-xl font-semibold",
+                isActive(href) ? "text-brand" : "text-foreground",
+              )}
+            >
+              {label}
+            </Link>
+          ))}
+          <div className="mt-4 flex gap-6 border-t border-border pt-5">
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackExternal("github")}
+              className="link py-1"
+            >
+              GitHub
+            </a>
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackExternal("linkedin")}
+              className="link py-1"
+            >
+              LinkedIn
+            </a>
+          </div>
+        </nav>
       </div>
     </header>
   );

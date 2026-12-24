@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ControlBar } from "@/components/labs/control-bar";
 import { useStepPlayback } from "@/components/labs/demo-utils";
 import { FlowChain } from "@/components/labs/flow-chain";
@@ -15,22 +16,15 @@ import { SimulationConsole } from "@/components/labs/simulation-console";
 import { useLabAnalytics } from "@/components/labs/use-lab-analytics";
 import type { LabDefinition } from "@/content/schemas";
 
-const flow = ["Fail Payment Service", "Retry #1", "Retry #2", "DLQ", "Alert"];
-
-const logs = [
-  "[00:00] User injected failure on payment service",
-  "[00:01] Retry policy engaged (attempt 1)",
-  "[00:02] Retry policy engaged (attempt 2)",
-  "[00:03] Message moved to dead-letter queue",
-  "[00:04] Alert fired: payments.pipeline.dlq_threshold",
-];
+const STEP_COUNT = 5;
 
 export function RetryFailureSimulatorDemo({ lab }: { lab: LabDefinition }) {
   const [preset, setPreset] = useState<ScenarioPreset>("happy");
   const track = useLabAnalytics(lab.slug);
+  const t = useTranslations("labDemo.retry");
   const factors = SCENARIO_FACTORS[preset];
   const { step, running, run, pause, reset } = useStepPlayback(
-    flow.length,
+    STEP_COUNT,
     Math.round(850 / factors.speed),
   );
 
@@ -39,7 +33,7 @@ export function RetryFailureSimulatorDemo({ lab }: { lab: LabDefinition }) {
       return {
         retries: "1/2",
         dlq: "0",
-        alert: "No",
+        alert: "alertNo" as const,
         tone: "warning" as const,
       };
     }
@@ -47,7 +41,7 @@ export function RetryFailureSimulatorDemo({ lab }: { lab: LabDefinition }) {
       return {
         retries: "2/2",
         dlq: "0",
-        alert: "No",
+        alert: "alertNo" as const,
         tone: "warning" as const,
       };
     }
@@ -55,7 +49,7 @@ export function RetryFailureSimulatorDemo({ lab }: { lab: LabDefinition }) {
       return {
         retries: "2/2",
         dlq: "1",
-        alert: "Pending",
+        alert: "alertPending" as const,
         tone: "critical" as const,
       };
     }
@@ -63,7 +57,7 @@ export function RetryFailureSimulatorDemo({ lab }: { lab: LabDefinition }) {
     return {
       retries: preset === "outage" ? "4/4" : "2/2",
       dlq: preset === "happy" ? "1" : preset === "degraded" ? "4" : "9",
-      alert: "Triggered",
+      alert: "alertSent" as const,
       tone: "critical" as const,
     };
   }, [preset, step]);
@@ -74,7 +68,7 @@ export function RetryFailureSimulatorDemo({ lab }: { lab: LabDefinition }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="lab-demo m-each">
       <ScenarioPresetBar value={preset} onChange={handlePresetChange} />
       <ControlBar
         isRunning={running}
@@ -90,32 +84,34 @@ export function RetryFailureSimulatorDemo({ lab }: { lab: LabDefinition }) {
           track("control_reset", preset);
           reset();
         }}
-        runLabel="Fail Payment Service"
+        runLabel={t("run")}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-4">
-        <FlowChain steps={flow} activeIndex={step} />
-        <div className="grid grid-cols-1 gap-3">
-          <MetricCard
-            label="Retries"
-            value={metrics.retries}
-            tone={metrics.tone}
-          />
-          <MetricCard
-            label="DLQ messages"
-            value={metrics.dlq}
-            tone={step >= 3 ? "critical" : "neutral"}
-          />
-          <MetricCard
-            label="Alert"
-            value={metrics.alert}
-            tone={step >= 4 ? "critical" : "warning"}
-          />
-        </div>
+      <FlowChain
+        steps={t.raw("steps") as string[]}
+        activeIndex={step}
+        orientation="horizontal"
+      />
+      <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3">
+        <MetricCard
+          label={t("retries")}
+          value={metrics.retries}
+          tone={metrics.tone}
+        />
+        <MetricCard
+          label={t("dlq")}
+          value={metrics.dlq}
+          tone={step >= 3 ? "critical" : "neutral"}
+        />
+        <MetricCard
+          label={t("alert")}
+          value={t(metrics.alert)}
+          tone={step >= 4 ? "critical" : "warning"}
+        />
       </div>
 
       <SimulationConsole
-        lines={logs.slice(0, step + 1).map((line) => `${line} [${preset}]`)}
+        lines={(t.raw("logs") as string[]).slice(0, step + 1)}
       />
       <NarrativeProgress
         items={lab.narrative}

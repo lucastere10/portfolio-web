@@ -3,17 +3,17 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { resolveDiagram } from "@/content/diagram";
 import { DEFAULT_CONTENT_LOCALE, type Locale } from "@/content/locales";
 import {
   personalProjectLocaleSchema,
   personalProjectMetaSchema,
   personalProjectSchema,
   type PersonalProject,
-  type PersonalProjectHero,
   type PersonalProjectStatus,
 } from "@/content/schemas";
 
-export type { PersonalProject, PersonalProjectHero, PersonalProjectStatus };
+export type { PersonalProject, PersonalProjectStatus };
 
 const PROJECTS_CONTENT_DIR = path.join(process.cwd(), "content", "projects");
 
@@ -83,29 +83,15 @@ function applyEnvOverlay(
 function loadProjectEntry(slug: string, locale: Locale): PersonalProject {
   const meta = readMeta(slug);
   if (meta.slug !== slug) {
-    throw new Error(
-      `Slug mismatch for ${slug}: meta.json has "${meta.slug}"`,
-    );
+    throw new Error(`Slug mismatch for ${slug}: meta.json has "${meta.slug}"`);
   }
   const localeData = readLocaleFrontmatter(slug, locale);
 
-  const hero =
-    meta.heroVisual && localeData.heroLabel
-      ? {
-          label: localeData.heroLabel,
-          accent: meta.heroVisual.accent,
-          background: meta.heroVisual.background,
-        }
-      : undefined;
-
-  const { heroLabel: _heroLabel, ...localeFields } = localeData;
-  const { heroVisual: _heroVisual, ...metaFields } = meta;
-
   return personalProjectSchema.parse({
-    ...metaFields,
-    ...localeFields,
+    ...meta,
+    ...localeData,
     links: applyEnvOverlay(slug, meta.links),
-    hero,
+    diagram: resolveDiagram(slug, meta.diagram, localeData.diagram),
   });
 }
 
@@ -130,6 +116,17 @@ export function getFeaturedProjects(
   locale: Locale = DEFAULT_CONTENT_LOCALE,
 ): PersonalProject[] {
   return getAllProjects(locale).filter((p) => p.featured);
+}
+
+/** The project that follows this one, wrapping around at the end. */
+export function getNextProject(
+  slug: string,
+  locale: Locale = DEFAULT_CONTENT_LOCALE,
+): PersonalProject | undefined {
+  const all = getAllProjects(locale);
+  const index = all.findIndex((entry) => entry.slug === slug);
+  if (index === -1 || all.length < 2) return undefined;
+  return all[(index + 1) % all.length];
 }
 
 export function getProjectSlugs(): string[] {

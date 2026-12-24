@@ -25,8 +25,5 @@
     "github": "https://github.com/lucastere10/passanota-web",
     "repo": "https://github.com/lucastere10/passanota-api"
   },
-  "heroVisual": {
-    "accent": "#14b8a6",
-    "background": "linear-gradient(135deg, #0a0f0e 0%, #0f1a18 50%, #0a0f0e 100%)"
-  }
+  "cover": "/projects/passanota/cover.webp"
 }

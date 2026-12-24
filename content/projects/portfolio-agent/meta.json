@@ -1,0 +1,86 @@
+{
+  "slug": "portfolio-agent",
+  "domain": "AI Agents",
+  "stack": [
+    "Python",
+    "Google ADK",
+    "FastAPI",
+    "Gemini",
+    "OpenAI",
+    "Pytest",
+    "Next.js",
+    "Cloud Run"
+  ],
+  "status": "live",
+  "featured": false,
+  "order": 1,
+  "links": {},
+  "diagram": {
+    "key": "retrieval",
+    "nodes": [
+      {
+        "id": "chat",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "bff",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "agent",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "retrieval",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "models",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "content",
+        "col": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "chat",
+        "to": "bff",
+        "both": true
+      },
+      {
+        "from": "bff",
+        "to": "agent",
+        "both": true
+      },
+      {
+        "from": "agent",
+        "to": "models",
+        "both": true
+      },
+      {
+        "from": "agent",
+        "to": "retrieval",
+        "both": true
+      },
+      {
+        "from": "content",
+        "to": "retrieval",
+        "async": true
+      }
+    ],
+    "trace": [
+      ["chat", "bff"],
+      ["bff", "agent", "retrieval"],
+      ["agent", "models"],
+      ["chat", "bff", "agent"]
+    ]
+  }
+}

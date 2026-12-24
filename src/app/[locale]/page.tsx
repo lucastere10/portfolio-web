@@ -2,21 +2,19 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
-import { getFeaturedWork, getWorkBySlug, getWorkSlugs } from "@/content/work";
-import {
-  getProjectBySlug,
-  getProjectSlugs,
-} from "@/content/projects";
-import { getLabBySlug, getLabSlugs } from "@/content/labs";
-import { getHomePage } from "@/content/pages";
+import { getLabBySlug } from "@/content/labs";
 import { resolveLocaleParam } from "@/content/locales";
+import { getHomePage, getRouteMap } from "@/content/pages";
+import { getFeaturedProjects } from "@/content/projects";
+import { getAllWork } from "@/content/work";
+import { AboutSection } from "@/components/home/about-section";
+import { CasesSection } from "@/components/home/cases-section";
+import { ContactSection } from "@/components/home/contact-section";
+import { HomeHero } from "@/components/home/home-hero";
+import { LabsSection } from "@/components/home/labs-section";
+import { ProductsSection } from "@/components/home/products-section";
 import { routing } from "@/i18n/routing";
 import { ogForPath, pageAlternates } from "@/i18n/seo";
-import { HeroSection } from "@/components/hero-chat/hero-section";
-import { DomainsSection } from "@/components/home/domains-section";
-import { FeaturedSection } from "@/components/home/featured-section";
-import { LabsSection } from "@/components/home/labs-section";
-import { AboutCtaSection } from "@/components/home/about-cta-section";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -40,47 +38,46 @@ export default async function HomePage({ params }: Props) {
   const locale = resolveLocaleParam(localeParam);
   setRequestLocale(locale);
 
-  const featured = getFeaturedWork(locale);
   const home = getHomePage(locale);
-  const workIndex = getWorkSlugs()
-    .map((slug) => getWorkBySlug(slug, locale))
-    .filter((w): w is NonNullable<typeof w> => Boolean(w));
-  const projectIndex = getProjectSlugs()
-    .map((slug) => getProjectBySlug(slug, locale))
-    .filter((p): p is NonNullable<typeof p> => Boolean(p));
-  const labIndex = getLabSlugs()
-    .map((slug) => getLabBySlug(slug, locale))
-    .filter((l): l is NonNullable<typeof l> => Boolean(l));
-
-  const featuredLabs = home.featuredLabSlugs.map((slug) => {
+  const labs = home.labs.featuredSlugs.map((slug) => {
     const lab = getLabBySlug(slug, locale);
-    if (!lab) {
-      throw new Error(`Home featured lab not found: ${slug}`);
-    }
+    if (!lab) throw new Error(`Home featured lab not found: ${slug}`);
     return lab;
   });
+  const map = getRouteMap(locale);
+  const nav = await getTranslations("nav");
 
   return (
     <>
-      <HeroSection
-        domains={home.domains}
-        workIndex={workIndex}
-        projectIndex={projectIndex}
-        labIndex={labIndex}
+      <HomeHero
+        content={{
+          role: home.role,
+          headline: home.headline,
+          agent: home.agent,
+        }}
+        lines={map.lines}
+        start={map.start}
+        next={home.cases.title}
       />
-
-      <DomainsSection domains={home.domains} />
-      <FeaturedSection items={featured} />
+      <CasesSection
+        content={home.cases}
+        lineNames={home.lines}
+        items={getAllWork(locale)}
+        next={home.products.title}
+      />
+      <ProductsSection
+        content={home.products}
+        products={getFeaturedProjects(locale)}
+        next={home.labs.title}
+      />
       <LabsSection
-        title={home.labsTitle}
-        body={home.labsBody}
-        labs={featuredLabs}
+        content={home.labs}
+        lineNames={home.lines}
+        labs={labs}
+        next={nav("about")}
       />
-      <AboutCtaSection
-        aboutBlurb={home.aboutBlurb}
-        ctaTitle={home.ctaTitle}
-        ctaBody={home.ctaBody}
-      />
+      <AboutSection about={home.about} next={nav("contact")} />
+      <ContactSection content={home.contact} />
     </>
   );
 }

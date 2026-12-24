@@ -17,6 +17,11 @@ import {
   workLocaleSchema,
   workMetaSchema,
 } from "../src/content/schemas";
+import { collectDiagramIssues } from "../src/content/diagram";
+import {
+  collectRouteMapIssues,
+  routeMapSchema,
+} from "../src/content/route-map";
 import { locales } from "../src/content/locales";
 
 const ROOT = process.cwd();
@@ -53,7 +58,11 @@ export function deepKeys(value: unknown, prefix = ""): string[] {
     .flatMap((key) => {
       const next = prefix ? `${prefix}.${key}` : key;
       const child = obj[key];
-      if (child !== null && typeof child === "object" && !Array.isArray(child)) {
+      if (
+        child !== null &&
+        typeof child === "object" &&
+        !Array.isArray(child)
+      ) {
         return deepKeys(child, next);
       }
       return [next];
@@ -120,6 +129,13 @@ function validateWork(issues: Issue[]) {
       const parsed = workLocaleSchema.safeParse(readFrontmatter(mdxPath));
       if (!parsed.success) {
         issues.push(`work/${slug}/${locale}.mdx: ${parsed.error.message}`);
+      } else if (metaResult.success) {
+        issues.push(
+          ...collectDiagramIssues(
+            metaResult.data.diagram,
+            parsed.data.diagram,
+          ).map((msg) => `work/${slug}/${locale}.mdx: ${msg}`),
+        );
       }
     }
   }
@@ -154,6 +170,13 @@ function validateProjects(issues: Issue[]) {
       );
       if (!parsed.success) {
         issues.push(`projects/${slug}/${locale}.mdx: ${parsed.error.message}`);
+      } else if (metaResult.success) {
+        issues.push(
+          ...collectDiagramIssues(
+            metaResult.data.diagram,
+            parsed.data.diagram,
+          ).map((msg) => `projects/${slug}/${locale}.mdx: ${msg}`),
+        );
       }
     }
   }
@@ -219,6 +242,29 @@ function validatePages(issues: Issue[]) {
   }
 }
 
+function validateRouteMap(issues: Issue[]) {
+  const home = path.join(CONTENT, "pages", "home");
+  const map = routeMapSchema.safeParse(readJson(path.join(home, "map.json")));
+  if (!map.success) {
+    issues.push(`pages/home/map.json: ${map.error.message}`);
+    return;
+  }
+  const keys = ["work", "projects", "labs"].flatMap((type) =>
+    listDirs(path.join(CONTENT, type)).map((slug) => `${type}/${slug}`),
+  );
+  for (const locale of locales) {
+    const page = homePageSchema.safeParse(
+      readFrontmatter(path.join(home, `${locale}.mdx`)),
+    );
+    if (!page.success) continue;
+    issues.push(
+      ...collectRouteMapIssues(map.data, keys, page.data.lines).map(
+        (msg) => `pages/home (${locale}): ${msg}`,
+      ),
+    );
+  }
+}
+
 export function validateLocales(): Issue[] {
   const issues: Issue[] = [];
   validateMessageParity(issues);
@@ -226,6 +272,7 @@ export function validateLocales(): Issue[] {
   validateProjects(issues);
   validateLabs(issues);
   validatePages(issues);
+  validateRouteMap(issues);
   return issues;
 }
 

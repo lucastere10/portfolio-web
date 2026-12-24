@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 
 import { ContactForm } from "@/components/contact-form";
+import { GITHUB_URL, LINKEDIN_URL } from "@/components/profile-links";
 import { getContactPage } from "@/content/pages";
 import { resolveLocaleParam } from "@/content/locales";
 import { routing } from "@/i18n/routing";
@@ -35,47 +36,46 @@ export default async function ContactPage({ params }: Props) {
   const t = await getTranslations("contact");
 
   return (
-    <div className="px-6 py-20 content-width-wide">
-      <div className="content-width">
-        <p className="section-label">{t("eyebrow")}</p>
-
-        <h1 className="font-display font-bold text-4xl tracking-tight mb-4 mt-3">
-          {page.headline}
-        </h1>
-        <p className="text-base text-muted-foreground max-w-[34rem] leading-relaxed mb-16">
-          {page.intro}
-        </p>
-
-        <ContactForm />
-
-        <div className="mt-16 pt-10 border-t border-border">
-          <p className="text-xs text-muted-foreground mb-4">
-            {page.directReachLabel}
+    <div data-screen data-enter="play" className="screen screen-last page">
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-5">
+          <h1 className="title-1">{page.headline}</h1>
+          <p className="lead mt-3 max-w-[42ch] text-muted-foreground">
+            {page.intro}
           </p>
-          <div className="flex items-center gap-6">
-            <a
-              href="https://linkedin.com/in/lucas-caldas50"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {t("linkedin")}
-            </a>
-            <a
-              href="https://github.com/lucastere10"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {t("github")}
-            </a>
+          <p className="mt-8">
+            <span className="label block">{page.directReachLabel}</span>
             <a
               href={`mailto:${page.email}`}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className="link mt-1 inline-block break-all text-lg"
             >
               {page.email}
             </a>
-          </div>
+          </p>
+          <p className="mt-6">
+            <span className="label block">{t("elsewhere")}</span>
+            <span className="mt-1 flex gap-6 text-lg">
+              <a
+                href={LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link"
+              >
+                LinkedIn
+              </a>
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link"
+              >
+                GitHub
+              </a>
+            </span>
+          </p>
+        </div>
+        <div className="lg:col-span-6 lg:col-start-7">
+          <ContactForm />
         </div>
       </div>
     </div>

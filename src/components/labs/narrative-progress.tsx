@@ -1,3 +1,8 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+
 type NarrativeProgressProps = {
   items: string[];
   activeIndex: number;
@@ -7,33 +12,35 @@ export function NarrativeProgress({
   items,
   activeIndex,
 }: NarrativeProgressProps) {
-  return (
-    <div className="rounded-lg border border-border bg-background/80 p-3">
-      <p className="text-mono text-[10px] tracking-[0.14em] uppercase text-muted-foreground mb-2">
-        Experience progression
-      </p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        {items.map((item, index) => {
-          const isActive = activeIndex === index;
-          const isDone = activeIndex > index;
+  const t = useTranslations("labs");
 
+  return (
+    <section>
+      <h2 className="label">{t("narrative")}</h2>
+      <ol className="mt-2 grid gap-x-5 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
+        {items.map((item, index) => {
+          const reached = index <= activeIndex;
           return (
-            <div
+            <li
               key={item}
-              className={`rounded-md border px-2.5 py-2 text-xs leading-relaxed ${
-                isDone
-                  ? "border-(--gold-border) bg-(--gold-dim) text-foreground"
-                  : isActive
-                    ? "border-gold bg-background text-foreground anim-flow-pulse"
-                    : "border-border text-muted-foreground"
-              }`}
+              aria-current={index === activeIndex ? "step" : undefined}
+              className={cn(
+                "text-[0.9375rem] leading-normal transition-colors",
+                reached ? "text-foreground" : "text-muted-foreground",
+              )}
             >
-              <span className="text-mono mr-1">{index + 1}.</span>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "mb-2 block h-1 rounded-full transition-colors",
+                  reached ? "bg-route" : "bg-border",
+                )}
+              />
               {item}
-            </div>
+            </li>
           );
         })}
-      </div>
-    </div>
+      </ol>
+    </section>
   );
 }

@@ -6,171 +6,339 @@
     "about": "Sobre",
     "contact": "Contato",
     "brand": "Lucas Caldas",
-    "ariaLanguage": "Idioma",
-    "ariaTheme": "Alternar tema"
+    "skip": "Pular para o conteúdo",
+    "main": "Principal",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "switchLanguage": "Read this page in English",
+    "toggleTheme": "Alternar entre tema claro e escuro"
   },
   "footer": {
-    "name": "Lucas Caldas",
-    "tagline": "Software Engineer · IA & Cloud · Rio de Janeiro, Brasil",
-    "github": "GitHub",
-    "linkedin": "LinkedIn",
-    "contact": "Contato"
+    "role": "Engenheiro de software",
+    "place": "Rio de Janeiro, Brasil",
+    "nav": "Rodapé",
+    "elsewhere": "Outros canais"
+  },
+  "screen": {
+    "next": "Próxima parte"
+  },
+  "diagram": {
+    "play": "Ver o caminho",
+    "stop": "Parar"
   },
   "home": {
-    "domainsLabel": "Domínios",
-    "domainsTitle": "Áreas de atuação",
-    "featuredLabel": "Projetos selecionados",
-    "featuredTitle": "Cases em destaque",
-    "allProjects": "Todos os cases",
-    "caseStudy": "Case study",
-    "labsLabel": "Labs",
-    "exploreLabs": "Explorar Labs",
-    "viewLab": "Ver lab",
-    "seeProof": "Ver exemplo",
-    "aboutLabel": "Sobre",
-    "howIBuild": "Como eu construo",
-    "getInTouch": "Entre em contato"
+    "readCase": "Ler o case",
+    "allCases": "Todos os cases",
+    "allProjects": "Todos os projetos",
+    "visitProduct": "Abrir o produto",
+    "productDetails": "Como foi feito",
+    "allLabs": "Todos os labs",
+    "moreAbout": "Mais sobre mim",
+    "ctaContact": "Falar comigo",
+    "portraitAlt": "Retrato de Lucas Caldas"
+  },
+  "agent": {
+    "placeholder": "O que você quer saber?",
+    "send": "Perguntar",
+    "suggestions": "Perguntas para começar",
+    "statusOk": "Agente no ar.",
+    "statusStarting": "Agente iniciando, a primeira resposta pode demorar.",
+    "statusDegraded": "Agente no ar, com respostas limitadas.",
+    "statusOffline": "O agente está fora do ar agora.",
+    "contact": "Falar comigo",
+    "howItWorks": "Como ele funciona",
+    "messages": "Conversa",
+    "you": "Você",
+    "thinking": "Procurando nos cases e projetos",
+    "retry": "Tentar de novo",
+    "related": "Para ler mais",
+    "errorUnavailable": "O agente não respondeu. Tente de novo em alguns segundos ou fale comigo pela página de contato.",
+    "errorTimeout": "O agente demorou demais para responder. Tente de novo.",
+    "errorRateLimited": "Foram muitas perguntas em pouco tempo. Espere um minuto e tente de novo."
   },
   "about": {
-    "eyebrow": "Sobre",
-    "focusAreas": "Áreas de foco",
-    "links": "Links",
-    "contact": "Contato",
-    "linkedin": "LinkedIn",
-    "github": "GitHub"
+    "focusAreas": "No que eu trabalho",
+    "seeCases": "Ver os cases",
+    "contact": "Falar comigo",
+    "portraitAlt": "Retrato de Lucas Caldas"
   },
   "contact": {
-    "eyebrow": "Contato",
-    "linkedin": "LinkedIn",
-    "github": "GitHub"
+    "elsewhere": "Também estou em"
   },
   "notFound": {
     "title": "Página não encontrada",
-    "body": "A página que você procura não existe ou foi movida.",
-    "home": "Voltar ao início"
+    "body": "O endereço pode ter mudado ou estar digitado errado.",
+    "home": "Voltar ao início",
+    "cases": "Ver os cases"
   },
   "meta": {
-    "titleDefault": "Lucas Caldas · Software Engineer",
+    "titleDefault": "Lucas Caldas, engenheiro de software",
     "titleTemplate": "%s | Lucas Caldas",
-    "description": "Engenheiro de software especializado em agentes de IA, arquitetura cloud no GCP, sistemas de pagamento e engenharia de backend."
+    "description": "Engenheiro de software que constrói produtos com IA: agentes com ADK e MCP, arquitetura no Google Cloud e backend para produção."
   },
   "work": {
-    "eyebrow": "Cases",
-    "title": "Case studies",
-    "intro": "Sistemas que projetei e construí: de backend e integrações de pagamento a agentes de IA e arquitetura cloud. Cada entrada inclui um case study detalhado.",
-    "all": "Todos",
-    "caseStudy": "Case study",
-    "empty": "Nenhum case nesta categoria ainda.",
+    "title": "Cases",
+    "intro": "Sistemas em que trabalhei. Cada case mostra o problema, a arquitetura, as decisões, os trade-offs e o que aprendi.",
     "back": "Todos os cases",
-    "context": "Contexto",
-    "challenges": "Desafios",
+    "line": "Linha",
+    "stack": "Tecnologias",
+    "context": "O problema",
+    "challenges": "O que era difícil",
     "decisions": "Decisões de arquitetura",
     "tradeoffs": "Trade-offs",
-    "implementation": "Implementação",
-    "impact": "Impacto",
-    "learnings": "Aprendizados"
+    "implementation": "Como foi construído",
+    "learnings": "O que aprendi",
+    "next": "Próximo case"
   },
   "projects": {
-    "eyebrow": "Projetos",
-    "title": "Projetos pessoais",
-    "intro": "Side projects, experimentos e open source para explorar ideias além dos case studies profissionais. Cada entrada aponta para demo ao vivo ou overview detalhado quando disponível.",
-    "metaDescription": "Projetos pessoais e open source: experimentos, simulações e builds paralelos.",
-    "back": "Todos os projetos pessoais",
+    "title": "Projetos",
+    "intro": "Produtos e experimentos meus, fora dos cases profissionais.",
+    "metaDescription": "Projetos de Lucas Caldas: produtos com IA no ar, simulações e código aberto.",
+    "back": "Todos os projetos",
     "statusLive": "No ar",
     "statusInProgress": "Em andamento",
     "statusArchived": "Arquivado",
-    "heroDefault": "Projeto pessoal",
-    "heroPreview": "Preview interativo. Experimente a demo ao vivo para a experiência completa",
-    "tryDemo": "Experimentar demo",
-    "github": "GitHub",
-    "githubWeb": "GitHub (Web)",
-    "githubApi": "GitHub (API)",
-    "openDemo": "Abrir demo ao vivo",
-    "overview": "Visão geral",
-    "highlights": "Destaques",
-    "features": "Funcionalidades",
-    "technical": "Técnico",
-    "learnings": "Aprendizados"
+    "status": "Situação",
+    "stack": "Tecnologias",
+    "openDemo": "Abrir o produto",
+    "askAgent": "Conversar com o agente",
+    "github": "Código no GitHub",
+    "githubWeb": "Código do frontend",
+    "githubApi": "Código da API",
+    "details": "Como foi feito",
+    "highlights": "Pontos principais",
+    "features": "O que ele faz",
+    "technical": "Como foi construído",
+    "learnings": "O que aprendi",
+    "coverAlt": "Tela do {name}",
+    "next": "Próximo projeto"
   },
   "labs": {
-    "eyebrow": "Labs",
-    "title": "Demos técnicas interativas",
-    "intro": "Entre em uma simulação, interaja com o sistema, decodifique decisões de arquitetura e veja profundidade técnica pelo comportamento.",
-    "metaDescription": "Demos técnicas interativas com CI/CD, agentes, arquitetura cloud e simulações de MLOps.",
-    "labsCount": "{count} labs",
-    "back": "Voltar aos Labs",
-    "prompt": "Prompt",
-    "demonstrates": "O que isso demonstra",
-    "narrative": "Fluxo narrativo",
-    "asideNote": "Construído como mock interativo para comunicar profundidade técnica pelo comportamento do sistema, não por diagramas estáticos.",
-    "walkthrough": "Solicitar walkthrough",
+    "title": "Labs",
+    "intro": "Simulações interativas de padrões de arquitetura. Rode, quebre e veja como cada um reage.",
+    "metaDescription": "Simulações interativas de agentes de IA, arquitetura cloud, pipelines de dados e CI/CD.",
+    "back": "Todos os labs",
+    "simulated": "Simulação com dados fictícios, feita para mostrar o comportamento do sistema.",
+    "demonstrates": "O que este lab mostra",
+    "narrative": "Passo a passo",
     "notFound": "Lab não encontrado"
   },
   "contactForm": {
     "name": "Nome",
-    "namePlaceholder": "Seu nome",
     "email": "Email",
     "emailPlaceholder": "voce@empresa.com",
-    "context": "Contexto do projeto",
-    "contextPlaceholder": "Descreva o que você está construindo, que tipo de ajuda precisa e quaisquer restrições relevantes.",
+    "context": "Mensagem",
+    "contextPlaceholder": "Conte sobre o time, a vaga ou o produto.",
     "submit": "Enviar mensagem",
     "sending": "Enviando…",
-    "success": "Obrigado! Sua mensagem foi enviada. Retorno em breve.",
+    "success": "Mensagem enviada. Eu respondo por email.",
     "errorGeneric": "Não foi possível enviar sua mensagem.",
-    "errorRetry": "Não foi possível enviar sua mensagem. Tente novamente.",
+    "errorRetry": "Não foi possível enviar sua mensagem. Tente de novo ou escreva direto para o email ao lado.",
     "errorValidation": "Corrija os campos destacados.",
-    "errorRateLimited": "Muitas tentativas. Tente novamente em um minuto.",
+    "errorRateLimited": "Muitas tentativas. Tente de novo em um minuto.",
     "errorInvalidForm": "Envio de formulário inválido.",
-    "errorNameRequired": "Nome é obrigatório.",
-    "errorEmailRequired": "Email é obrigatório.",
-    "errorEmailInvalid": "Informe um email válido."
+    "errorNameRequired": "Escreva seu nome.",
+    "errorEmailRequired": "Escreva seu email.",
+    "errorEmailInvalid": "Este email não parece válido."
   },
-  "hero": {
-    "placeholder": "Ex: agente de IA para operações, backend escalável ou pipeline de MLOps",
-    "ariaDescribe": "Descreva seu desafio para encontrar soluções relevantes",
-    "ariaSubmit": "Enviar consulta ao Assistente do Portfolio",
-    "ariaAssistant": "Assistente do Portfolio",
-    "ariaClose": "Fechar Assistente do Portfolio (Esc)",
-    "followUpPlaceholder": "Faça uma pergunta de follow-up...",
-    "ariaFollowUp": "Campo de mensagem de follow-up",
-    "ariaSend": "Enviar mensagem",
-    "ariaMessages": "Mensagens do chat",
-    "openFullPage": "Abrir página completa",
-    "fullCaseStudy": "Case study completo",
-    "viewProject": "Ver projeto",
-    "viewLab": "Ver lab",
-    "errorUnavailable": "Não foi possível conectar ao assistente. Verifique se o backend está rodando e tente novamente.",
-    "errorTimeout": "O assistente demorou demais para responder. Tente novamente.",
-    "chipAi": "Agentes de IA",
-    "chipAiQuery": "Mostre seus projetos de agentes de IA",
-    "chipBackend": "Especialista Backend",
-    "chipBackendQuery": "Quais sistemas de backend você construiu?",
-    "chipCloud": "Cloud / GCP",
-    "chipCloudQuery": "Fale sobre seu trabalho de arquitetura cloud no GCP",
-    "chipMlops": "MLOps & Dados",
-    "chipMlopsQuery": "Mostre projetos de MLOps e pipelines de dados",
-    "eyebrow": "Arquitetura & Backend · Automação & IA · Cloud & GCP",
-    "headline1": "Construindo sistemas confiáveis.",
-    "headline2": "Resolvendo problemas complexos.",
-    "lead": "Construo com qualidade, ganho confiança pela consistência e resolvo problemas difíceis com execução clara e confiável.",
-    "ctaCases": "Ver cases de entrega",
-    "ctaAbout": "Abordagem de arquitetura",
-    "pipelineTitle": "Pipeline de entrega",
-    "outcomeFocus": "Foco em resultado",
-    "outcomeTitle": "Sistemas de backend confiáveis e fluxos de decisão automatizados",
-    "outcomeSubtitle": "Arquitetados para escala, observabilidade e iteração rápida",
-    "coreExpertise": "Expertise principal",
-    "activeStack": "Stack ativa",
-    "queryLabel": "O que você está buscando?",
-    "queryHint": "Descreva seu desafio e descubra soluções relevantes.",
-    "scroll": "Rolar",
-    "welcomeEyebrow": "Destaques do portfolio",
-    "welcomeBody": "Enquanto conversamos, aqui estão alguns cases em destaque. Pergunte qualquer coisa e este painel atualiza com o trabalho mais relevante.",
-    "askAboutThis": "Pergunte sobre isto",
-    "typeProject": "projeto",
-    "typeLab": "lab",
-    "typePersonal": "pessoal",
-    "recommendedContent": "Conteúdo recomendado",
-    "exploreByDomain": "Explorar por domínio"
+  "labDemo": {
+    "run": "Rodar simulação",
+    "pause": "Pausar",
+    "reset": "Reiniciar",
+    "scenario": "Cenário",
+    "presets": {
+      "happy": "Normal",
+      "degraded": "Degradado",
+      "outage": "Fora do ar"
+    },
+    "events": "Eventos",
+    "autoscaling": {
+      "traffic": "Tráfego: {value} requisições por segundo",
+      "instances": "Instâncias",
+      "latency": "Latência (p95)",
+      "cost": "Custo por hora",
+      "reading": "Com {traffic} requisições por segundo, o serviço sobe para {instances} instâncias para segurar a latência. Mais instâncias respondem mais rápido e custam mais: é essa troca que o autoscaling administra."
+    },
+    "cloud": {
+      "pick": "Escolha um componente",
+      "complexity": "Complexidade operacional",
+      "costPressure": "Pressão de custo",
+      "aspects": {
+        "role": "Papel no sistema",
+        "tradeoff": "Trade-off",
+        "cost": "Custo",
+        "scale": "Escala"
+      },
+      "cloudRun": {
+        "role": "Recebe as requisições da API e normaliza os dados.",
+        "tradeoff": "Publicar é rápido, mas o cold start precisa de ajuste para não pesar no p95.",
+        "cost": "Paga pelo uso, bom para tráfego irregular.",
+        "scale": "Escala na horizontal, com limite de concorrência e mínimo de instâncias."
+      },
+      "pubSub": {
+        "role": "Separa a entrada do processamento e absorve picos.",
+        "tradeoff": "A entrega pode se repetir, então quem consome precisa ser idempotente.",
+        "cost": "Barato por mensagem, mas fila acumulada pesa no total.",
+        "scale": "Distribui para muitos consumidores com alto volume."
+      },
+      "worker": {
+        "role": "Executa a regra de negócio e o enriquecimento em segundo plano.",
+        "tradeoff": "Precisa de política de retry e dead letter queue para mensagens com defeito.",
+        "cost": "Acompanha a CPU e a memória reservadas.",
+        "scale": "Consumidores em paralelo, respeitando o ritmo da fila."
+      },
+      "bigQuery": {
+        "role": "Responde às análises e às consultas exploratórias.",
+        "tradeoff": "Consulta mal escrita vira desperdício.",
+        "cost": "Guardar é barato. Consultar custa pelos bytes lidos.",
+        "scale": "Camada analítica elástica, com ingestão quase em tempo real."
+      }
+    },
+    "drift": {
+      "level": "Mudança na distribuição dos dados: {value}%",
+      "accuracy": "Acurácia",
+      "precision": "Precisão",
+      "recall": "Recall",
+      "retrain": "O modelo precisa ser retreinado: os dados de produção já não se parecem com os de treino.",
+      "stable": "O modelo continua estável. Vale seguir monitorando."
+    },
+    "eventPipeline": {
+      "run": "Enviar arquivo",
+      "steps": [
+        "Envio do arquivo",
+        "Cloud Storage",
+        "Pub/Sub",
+        "Cloud Run",
+        "BigQuery"
+      ],
+      "logs": [
+        "arquivo enviado pelo usuário",
+        "objeto gravado no bucket",
+        "evento publicado no tópico do Pub/Sub",
+        "worker leu e transformou os dados",
+        "linha gravada no BigQuery"
+      ],
+      "throughput": "Vazão",
+      "perMinute": "{value} por minuto",
+      "lag": "Atraso de processamento",
+      "confidence": "Confiança na entrega"
+    },
+    "dag": {
+      "tasks": {
+        "extract": "Extrair",
+        "transform": "Transformar",
+        "validate": "Validar",
+        "load": "Carregar"
+      },
+      "status": {
+        "idle": "aguardando",
+        "running": "rodando",
+        "failed": "falhou",
+        "done": "concluída"
+      },
+      "advance": "Avançar tarefa",
+      "retry": "Rodar de novo",
+      "failTransform": "Falhar em Transformar",
+      "failValidate": "Falhar em Validar",
+      "reset": "Reiniciar",
+      "activeTask": "Tarefa atual",
+      "retries": "Novas tentativas",
+      "health": "Saúde do pipeline",
+      "degraded": "Degradado",
+      "critical": "Crítico",
+      "healthy": "Saudável"
+    },
+    "mcp": {
+      "pick": "Escolha uma etapa da requisição",
+      "stage": "Etapa",
+      "of": "{step} de {total}",
+      "latency": "Latência desta etapa",
+      "trace": "Rastreamento coletado",
+      "log": "requisição chegou em {stage}",
+      "agent": {
+        "title": "Agente",
+        "body": "Planeja a resposta e escolhe quais ferramentas chamar, de acordo com o contexto e as regras."
+      },
+      "server": {
+        "title": "Servidor MCP",
+        "body": "Padroniza o contrato das ferramentas e só repassa a chamada depois de checar autenticação e permissões."
+      },
+      "github": {
+        "title": "GitHub",
+        "body": "Devolve código e issues como contexto estruturado."
+      },
+      "jira": {
+        "title": "Jira",
+        "body": "Traz chamados e o andamento das entregas."
+      },
+      "database": {
+        "title": "Banco de dados",
+        "body": "Busca os registros que sustentam a resposta final."
+      }
+    },
+    "ml": {
+      "run": "Rodar pipeline",
+      "stages": ["Dados", "Treino", "Validação", "Deploy", "Monitoramento"],
+      "score": "Nota do modelo",
+      "checks": "Validações aprovadas",
+      "coverage": "Cobertura do monitoramento"
+    },
+    "multi": {
+      "run": "Comparar os dois",
+      "traditional": "Fluxo tradicional",
+      "agentic": "Fluxo com agentes",
+      "traditionalSteps": [
+        "Entender a tarefa",
+        "Distribuir à mão",
+        "Executar em sequência",
+        "Juntar à mão",
+        "Entregar"
+      ],
+      "agenticSteps": [
+        "Agente planejador",
+        "Divisão das tarefas",
+        "Ferramentas em paralelo",
+        "Agente revisor",
+        "Resposta final"
+      ],
+      "pace": "Ritmo",
+      "faster": "{value}% mais rápido",
+      "parallelism": "Paralelismo",
+      "tasks": "{value, plural, one {# tarefa} other {# tarefas}}",
+      "confidence": "Confiança na validação"
+    },
+    "retry": {
+      "run": "Derrubar o pagamento",
+      "steps": [
+        "Pagamento falha",
+        "Tentativa 1",
+        "Tentativa 2",
+        "Dead letter queue",
+        "Alerta"
+      ],
+      "logs": [
+        "00:00 falha provocada no serviço de pagamento",
+        "00:01 política de retry, tentativa 1",
+        "00:02 política de retry, tentativa 2",
+        "00:03 mensagem movida para a dead letter queue",
+        "00:04 alerta enviado: limite da dead letter queue atingido"
+      ],
+      "retries": "Tentativas",
+      "dlq": "Mensagens na dead letter queue",
+      "alert": "Alerta",
+      "alertNo": "Não",
+      "alertPending": "Aguardando",
+      "alertSent": "Enviado"
+    }
+  },
+  "routeMap": {
+    "legend": "Especialidades, na cor da linha de cada uma no mapa",
+    "label": "Mapa dos cases, projetos e labs",
+    "server": "Servidor",
+    "serverDetail": "recebe a pergunta",
+    "agent": "Agente",
+    "agentDetail": "entende a pergunta",
+    "search": "Busca",
+    "searchDetail": "no que já construí"
   }
 }

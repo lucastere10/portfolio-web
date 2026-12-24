@@ -1,26 +1,27 @@
 ---
-name: GPOS Payment System
-tagline: ".NET/C# backend for PIX and cards with mTLS authentication"
-impact: "Complete .NET/C# payment system with PIX, cards, mTLS, and remote terminal registration, eliminating the need to ship physical devices."
-context: The GPOS product needed a robust backend to process payments via PIX and cards, with mutual authentication between terminals and the server, and remote registration of new devices.
+name: "PIX and card payments for terminals"
+shortName: "PIX and cards"
+tagline: "A .NET backend where each terminal proves its identity with its own certificate."
+impact: "A .NET payment backend for PIX and cards, with mTLS authentication and remote terminal registration, so devices no longer need to be shipped for setup."
+context: "The GPOS terminals needed a backend to process PIX and card payments. Terminal and server had to identify themselves to each other, and a new device had to be registered remotely."
 challenges:
-  - Implementing mTLS for mutual authentication between physical terminals and the server
-  - Ensuring compliance with BACEN rules for PIX transactions
-  - Eliminating the manual physical device shipping process for registration
-  - Maintaining transactional consistency in unstable connection scenarios on terminals
+  - "Making terminal and server authenticate in both directions"
+  - "Following the Brazilian Central Bank (BACEN) rules for PIX"
+  - "Ending the physical shipping of a device just to register it"
+  - "Keeping the transaction consistent when the terminal's connection is unstable"
 decisions:
-  - title: mTLS for bilateral terminal-server authentication
-    reasoning: Physical terminals cannot depend on user-rotatable credentials. Client certificates installed on the terminal ensure device identity without human intervention.
-  - title: Remote terminal registration
-    reasoning: The previous process required physically sending the device for configuration. The new flow allows registration via authenticated API during onboarding, significantly reducing logistics costs.
-  - title: .NET as the primary runtime
-    reasoning: Already established stack at the company with mature libraries for PIX (BACEN SPI) and card brand integrations via ISO 8583.
-tradeoffs: mTLS adds complexity to certificate lifecycle management (expiration, revocation). It was necessary to implement an automatic renewal process before expiry.
-implementation: .NET 8 with ASP.NET Core, Kestrel configuration for mTLS with private CA validation. PIX implemented following the BACEN SPI specification. Terminal registration via authenticated endpoint with multiple verification factors.
+  - title: "mTLS between terminal and server"
+    reasoning: "A physical terminal cannot depend on a password that a user changes. The certificate installed on it proves the identity of the device without anyone having to step in."
+  - title: "Remote terminal registration"
+    reasoning: "Before, the device had to be shipped for setup. Now, registration goes through an authenticated API when the terminal comes into use, with a much lower logistics cost."
+  - title: ".NET as the foundation"
+    reasoning: "The company already used .NET, which has mature libraries for PIX and for the card networks, through ISO 8583."
+tradeoffs: "With mTLS, the certificates become one more thing to manage, because they expire and can be revoked. An automatic renewal before the expiry date had to be built."
+implementation: "A .NET 8 backend with ASP.NET Core. Kestrel validates the mTLS certificates against a private certificate authority. PIX follows the SPI specification from the Central Bank. Terminal registration goes through an authenticated endpoint, with more than one verification factor."
 learnings:
-  - "BACEN's PIX documentation is extensive but precise. Following it exactly avoids rejections during integration"
-  - Implementing a circuit breaker on PSP calls prevents cascade failures during bank unavailability
-  - Immutable transaction logs are mandatory for auditing. Never UPDATE payment records
+  - "The PIX documentation is long but precise. Following it to the letter avoids rejections during integration"
+  - "A circuit breaker on the calls to the PSP keeps a bank outage from bringing down the rest"
+  - "Auditing requires a log that does not change. A payment record never gets an UPDATE"
 metrics:
   - label: Payment methods
     value: PIX + Cards
@@ -28,4 +29,19 @@ metrics:
     value: mTLS
   - label: Terminal registration
     value: "100% remote"
+diagram:
+  description: "Each terminal connects with its own certificate. The server validates it over mTLS with a private certificate authority. The .NET backend processes the transaction through PIX, with a circuit breaker on calls to the payment provider, or through card networks over ISO 8583, and records everything in an immutable log."
+  highlight: "Highlighted, mTLS: the certificate installed on the terminal proves which device it is, with no password involved."
+  nodes:
+    terminals: { label: "Terminals", detail: "own certificate" }
+    mtls: { label: "mTLS", detail: "identity on both sides" }
+    api: { label: ".NET backend", detail: "rules and transactions" }
+    log: { label: "Transaction log", detail: "immutable" }
+    pix: { label: "PIX", detail: "PSP, circuit breaker" }
+    cards: { label: "Cards", detail: "ISO 8583" }
+  trace:
+    - "The terminal opens the connection with its own certificate, and the server checks who it is."
+    - "With both sides identified, the backend receives the transaction."
+    - "The charge goes out through PIX or the card network."
+    - "The transaction stays in a log that is never changed."
 ---
