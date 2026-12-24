@@ -1,15 +1,15 @@
 ---
-title: "Retry & Failure Simulator"
-summary: "Trigger payment failures and inspect retry policy, DLQ transitions, and alerting behavior."
-interactionPrompt: "Fail Payment Service"
+title: "Payment retries and failures"
+shortName: "Retries"
+summary: "Break a payment and follow the retries, the dead letter queue and the alert."
+interactionPrompt: "Break the payment"
 narrative:
-  - "Entered a production-like failure simulation."
-  - "Triggered controlled failures and watched retries."
-  - "Understood backoff, DLQ routing, and alert thresholds."
-  - "Saw the operational depth in observability and resilience design."
+  - "The payment service fails."
+  - "The system tries again, waiting between attempts."
+  - "If that fails, the message goes to the dead letter queue instead of getting lost."
+  - "The alert reaches someone before the customer complains."
 demonstrates:
-  - "Resilience"
-  - "Retry"
-  - "Dead Letter Queue"
-  - "Observability"
+  - "Retry policy"
+  - "Dead letter queue"
+  - "Alerting"
 ---

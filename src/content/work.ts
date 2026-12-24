@@ -3,6 +3,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { resolveDiagram } from "@/content/diagram";
 import { DEFAULT_CONTENT_LOCALE, type Locale } from "@/content/locales";
 import {
   workDetailSchema,
@@ -50,14 +51,13 @@ function readLocaleFrontmatter(slug: string, locale: Locale) {
 function loadWorkEntry(slug: string, locale: Locale): WorkDetail {
   const meta = readMeta(slug);
   if (meta.slug !== slug) {
-    throw new Error(
-      `Slug mismatch for ${slug}: meta.json has "${meta.slug}"`,
-    );
+    throw new Error(`Slug mismatch for ${slug}: meta.json has "${meta.slug}"`);
   }
   const localeData = readLocaleFrontmatter(slug, locale);
   return workDetailSchema.parse({
     ...meta,
     ...localeData,
+    diagram: resolveDiagram(slug, meta.diagram, localeData.diagram),
   });
 }
 
@@ -68,18 +68,8 @@ export function getAllWork(
     .map((slug) => loadWorkEntry(slug, locale))
     .sort((a, b) => a.order - b.order);
 
-  return entries.map((entry) =>
-    workSummarySchema.parse({
-      slug: entry.slug,
-      domain: entry.domain,
-      stack: entry.stack,
-      featured: entry.featured,
-      order: entry.order,
-      name: entry.name,
-      tagline: entry.tagline,
-      impact: entry.impact,
-    }),
-  );
+  /* The summary schema drops the long text of each case. */
+  return entries.map((entry) => workSummarySchema.parse(entry));
 }
 
 export function getWorkBySlug(
@@ -91,12 +81,6 @@ export function getWorkBySlug(
   return loadWorkEntry(slug, locale);
 }
 
-export function getFeaturedWork(
-  locale: Locale = DEFAULT_CONTENT_LOCALE,
-): WorkSummary[] {
-  return getAllWork(locale).filter((w) => w.featured);
-}
-
 export function getWorkSlugs(): string[] {
   return listWorkSlugsFromFs()
     .map((slug) => readMeta(slug))
@@ -104,11 +88,13 @@ export function getWorkSlugs(): string[] {
     .map((m) => m.slug);
 }
 
-export const WORK_DOMAINS: Domain[] = [
-  "AI Agents",
-  "Cloud Architecture",
-  "Backend Engineering",
-  "Payment Systems",
-  "Data Engineering",
-  "Computer Vision",
-];
+/** The case that follows this one, wrapping around at the end. */
+export function getNextWork(
+  slug: string,
+  locale: Locale = DEFAULT_CONTENT_LOCALE,
+): WorkSummary | undefined {
+  const all = getAllWork(locale);
+  const index = all.findIndex((entry) => entry.slug === slug);
+  if (index === -1 || all.length < 2) return undefined;
+  return all[(index + 1) % all.length];
+}

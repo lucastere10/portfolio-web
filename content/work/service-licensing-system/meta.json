@@ -1,13 +1,81 @@
 {
   "slug": "service-licensing-system",
   "domain": "Backend Engineering",
-  "stack": [
-    "C#",
-    ".NET",
-    "PostgreSQL",
-    "JWT",
-    "REST APIs"
-  ],
+  "stack": ["C#", ".NET", "PostgreSQL", "JWT", "REST APIs"],
   "featured": false,
-  "order": 6
+  "order": 8,
+  "diagram": {
+    "key": "token",
+    "nodes": [
+      {
+        "id": "sale",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "token",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "api",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "session",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "admin",
+        "col": 1,
+        "row": 1
+      },
+      {
+        "id": "db",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "audit",
+        "col": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "sale",
+        "to": "token"
+      },
+      {
+        "from": "token",
+        "to": "api"
+      },
+      {
+        "from": "api",
+        "to": "session"
+      },
+      {
+        "from": "api",
+        "to": "db",
+        "both": true
+      },
+      {
+        "from": "admin",
+        "to": "db",
+        "both": true
+      },
+      {
+        "from": "db",
+        "to": "audit"
+      }
+    ],
+    "trace": [
+      ["sale", "token"],
+      ["token", "api"],
+      ["api", "db", "session"],
+      ["admin", "db", "audit"]
+    ]
+  }
 }

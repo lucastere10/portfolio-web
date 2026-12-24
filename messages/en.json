@@ -6,171 +6,345 @@
     "about": "About",
     "contact": "Contact",
     "brand": "Lucas Caldas",
-    "ariaLanguage": "Language",
-    "ariaTheme": "Toggle theme"
+    "skip": "Skip to content",
+    "main": "Main",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "switchLanguage": "Ler esta página em português",
+    "toggleTheme": "Switch between light and dark theme"
   },
   "footer": {
-    "name": "Lucas Caldas",
-    "tagline": "Software Engineer · AI & Cloud · Rio de Janeiro, Brazil",
-    "github": "GitHub",
-    "linkedin": "LinkedIn",
-    "contact": "Contact"
+    "role": "Software engineer",
+    "place": "Rio de Janeiro, Brazil",
+    "nav": "Footer",
+    "elsewhere": "Elsewhere"
+  },
+  "screen": {
+    "next": "Next part"
+  },
+  "diagram": {
+    "play": "Follow the route",
+    "stop": "Stop"
   },
   "home": {
-    "domainsLabel": "Domains",
-    "domainsTitle": "Areas of expertise",
-    "featuredLabel": "Selected Projects",
-    "featuredTitle": "Featured work",
+    "readCase": "Read the case study",
+    "allCases": "All case studies",
     "allProjects": "All projects",
-    "caseStudy": "Case study",
-    "labsLabel": "Labs",
-    "exploreLabs": "Explore Labs",
-    "viewLab": "View lab",
-    "seeProof": "See example",
-    "aboutLabel": "About",
-    "howIBuild": "How I build",
-    "getInTouch": "Get in touch"
+    "visitProduct": "Open the product",
+    "productDetails": "How it was built",
+    "allLabs": "All labs",
+    "moreAbout": "More about me",
+    "ctaContact": "Get in touch",
+    "portraitAlt": "Portrait of Lucas Caldas"
+  },
+  "agent": {
+    "placeholder": "What would you like to know?",
+    "send": "Ask",
+    "suggestions": "Questions to start with",
+    "statusOk": "Agent online.",
+    "statusStarting": "Agent starting, the first answer may take a while.",
+    "statusDegraded": "Agent online, with limited answers.",
+    "statusOffline": "The agent is offline right now.",
+    "contact": "Talk to me",
+    "howItWorks": "How it works",
+    "messages": "Conversation",
+    "you": "You",
+    "thinking": "Looking through case studies and projects",
+    "retry": "Try again",
+    "related": "Read more",
+    "errorUnavailable": "The agent did not answer. Try again in a few seconds, or reach me through the contact page.",
+    "errorTimeout": "The agent took too long to answer. Try again.",
+    "errorRateLimited": "Too many questions in a short time. Wait a minute and try again."
   },
   "about": {
-    "eyebrow": "About",
-    "focusAreas": "Focus Areas",
-    "links": "Links",
-    "contact": "Contact",
-    "linkedin": "LinkedIn",
-    "github": "GitHub"
+    "focusAreas": "What I work on",
+    "seeCases": "See the case studies",
+    "contact": "Get in touch",
+    "portraitAlt": "Portrait of Lucas Caldas"
   },
   "contact": {
-    "eyebrow": "Contact",
-    "linkedin": "LinkedIn",
-    "github": "GitHub"
+    "elsewhere": "You can also find me on"
   },
   "notFound": {
     "title": "Page not found",
-    "body": "The page you are looking for does not exist or was moved.",
-    "home": "Back to home"
+    "body": "The address may have changed or been mistyped.",
+    "home": "Back to home",
+    "cases": "See the case studies"
   },
   "meta": {
-    "titleDefault": "Lucas Caldas · Software Engineer",
+    "titleDefault": "Lucas Caldas, software engineer",
     "titleTemplate": "%s | Lucas Caldas",
-    "description": "Software engineer specialising in AI agents, cloud architecture on GCP, payment systems, and backend engineering."
+    "description": "Software engineer building products with AI: agents with ADK and MCP, architecture on Google Cloud and production backends."
   },
   "work": {
-    "eyebrow": "Work",
     "title": "Case studies",
-    "intro": "Systems I designed and built: from backend and payment integrations to AI agents and cloud architecture. Each entry includes a detailed case study.",
-    "all": "All",
-    "caseStudy": "Case study",
-    "empty": "No case studies in this category yet.",
+    "intro": "Systems I worked on. Each case shows the problem, the architecture, the decisions, the trade-offs and what I learned.",
     "back": "All case studies",
-    "context": "Context",
-    "challenges": "Challenges",
-    "decisions": "Architecture Decisions",
+    "line": "Line",
+    "stack": "Technologies",
+    "context": "The problem",
+    "challenges": "What was hard",
+    "decisions": "Architecture decisions",
     "tradeoffs": "Trade-offs",
-    "implementation": "Implementation",
-    "impact": "Impact",
-    "learnings": "Learnings"
+    "implementation": "How it was built",
+    "learnings": "What I learned",
+    "next": "Next case study"
   },
   "projects": {
-    "eyebrow": "Projects",
-    "title": "Personal Projects",
-    "intro": "Side projects, experiments, and open-source work built to explore ideas beyond professional case studies. Each entry links to a live demo or detailed overview when available.",
-    "metaDescription": "Personal and open-source projects: experiments, simulations, and side builds.",
-    "back": "All personal projects",
+    "title": "Projects",
+    "intro": "My own products and experiments, separate from professional case studies.",
+    "metaDescription": "Projects by Lucas Caldas: live AI products, simulations and open source.",
+    "back": "All projects",
     "statusLive": "Live",
     "statusInProgress": "In progress",
     "statusArchived": "Archived",
-    "heroDefault": "Personal Project",
-    "heroPreview": "Interactive preview. Try the live demo for the full experience",
-    "tryDemo": "Try live demo",
-    "github": "GitHub",
-    "githubWeb": "GitHub (Web)",
-    "githubApi": "GitHub (API)",
-    "openDemo": "Open live demo",
-    "overview": "Overview",
-    "highlights": "Highlights",
-    "features": "Features",
-    "technical": "Technical",
-    "learnings": "Learnings"
+    "status": "Status",
+    "stack": "Technologies",
+    "openDemo": "Open the product",
+    "askAgent": "Talk to the agent",
+    "github": "Code on GitHub",
+    "githubWeb": "Frontend code",
+    "githubApi": "API code",
+    "details": "How it was built",
+    "highlights": "Key points",
+    "features": "What it does",
+    "technical": "How it was built",
+    "learnings": "What I learned",
+    "coverAlt": "{name} screen",
+    "next": "Next project"
   },
   "labs": {
-    "eyebrow": "Labs",
-    "title": "Interactive Technical Demos",
-    "intro": "Enter a simulation, interact with the system, decode complex architecture decisions, and see technical depth through behavior.",
-    "metaDescription": "Interactive technical demos with CI/CD, agents, cloud architecture, and MLOps simulations.",
-    "labsCount": "{count} labs",
-    "back": "Back to Labs",
-    "prompt": "Prompt",
-    "demonstrates": "What this demonstrates",
-    "narrative": "Narrative flow",
-    "asideNote": "Built as an interactive mock to communicate technical depth through system behavior, not static diagrams.",
-    "walkthrough": "Request walkthrough",
+    "title": "Labs",
+    "intro": "Interactive simulations of architecture patterns. Run them, break them and see how each one reacts.",
+    "metaDescription": "Interactive simulations of AI agents, cloud architecture, data pipelines and CI/CD.",
+    "back": "All labs",
+    "simulated": "Simulation with made-up data, built to show how the system behaves.",
+    "demonstrates": "What this lab shows",
+    "narrative": "Step by step",
     "notFound": "Lab not found"
   },
   "contactForm": {
     "name": "Name",
-    "namePlaceholder": "Your name",
     "email": "Email",
     "emailPlaceholder": "you@company.com",
-    "context": "Project context",
-    "contextPlaceholder": "Describe what you are building, what kind of help you need, and any relevant constraints.",
+    "context": "Message",
+    "contextPlaceholder": "Tell me about the team, the role or the product.",
     "submit": "Send message",
     "sending": "Sending…",
-    "success": "Thanks! Your message was sent. I'll get back to you soon.",
+    "success": "Message sent. I'll reply by email.",
     "errorGeneric": "Could not send your message.",
-    "errorRetry": "Could not send your message. Please try again.",
+    "errorRetry": "Could not send your message. Try again, or write directly to the email on this page.",
     "errorValidation": "Please fix the highlighted fields.",
-    "errorRateLimited": "Too many requests. Please try again in a minute.",
+    "errorRateLimited": "Too many attempts. Try again in a minute.",
     "errorInvalidForm": "Invalid form submission.",
-    "errorNameRequired": "Name is required.",
-    "errorEmailRequired": "Email is required.",
-    "errorEmailInvalid": "Enter a valid email address."
+    "errorNameRequired": "Enter your name.",
+    "errorEmailRequired": "Enter your email.",
+    "errorEmailInvalid": "This email does not look valid."
   },
-  "hero": {
-    "placeholder": "Ex: AI agent for operations, scalable backend, or MLOps pipeline",
-    "ariaDescribe": "Describe your challenge to find relevant solutions",
-    "ariaSubmit": "Submit query to Portfolio Assistant",
-    "ariaAssistant": "Portfolio Assistant",
-    "ariaClose": "Close Portfolio Assistant (Esc)",
-    "followUpPlaceholder": "Ask a follow-up question...",
-    "ariaFollowUp": "Follow-up message input",
-    "ariaSend": "Send message",
-    "ariaMessages": "Chat messages",
-    "openFullPage": "Open full page",
-    "fullCaseStudy": "Full case study",
-    "viewProject": "View project",
-    "viewLab": "View lab",
-    "errorUnavailable": "Couldn't connect to the assistant. Make sure the backend is running and try again.",
-    "errorTimeout": "The assistant took too long to respond. Please try again.",
-    "chipAi": "AI Agents",
-    "chipAiQuery": "Show me your AI agent projects",
-    "chipBackend": "Backend Engineering",
-    "chipBackendQuery": "What backend systems have you built?",
-    "chipCloud": "Cloud / GCP",
-    "chipCloudQuery": "Tell me about your cloud architecture work on GCP",
-    "chipMlops": "MLOps & Data",
-    "chipMlopsQuery": "Show me MLOps and data pipeline projects",
-    "eyebrow": "Architecture & Backend · Automation & AI · Cloud & GCP",
-    "headline1": "Building reliable systems.",
-    "headline2": "Solving complex problems.",
-    "lead": "I build with quality, earn trust through consistency, and solve hard problems with clear and reliable execution.",
-    "ctaCases": "See Delivery Cases",
-    "ctaAbout": "Architecture Approach",
-    "pipelineTitle": "Delivery Pipeline",
-    "outcomeFocus": "Outcome Focus",
-    "outcomeTitle": "Reliable backend systems and automated decision flows",
-    "outcomeSubtitle": "Architected for scale, observability, and fast iteration",
-    "coreExpertise": "Core Expertise",
-    "activeStack": "Active Stack",
-    "queryLabel": "What are you looking for?",
-    "queryHint": "Describe your challenge and discover relevant solutions.",
-    "scroll": "Scroll",
-    "welcomeEyebrow": "Portfolio highlights",
-    "welcomeBody": "While we talk, here are some featured cases. Ask me anything and this panel updates with the most relevant work.",
-    "askAboutThis": "Ask me about this",
-    "typeProject": "project",
-    "typeLab": "lab",
-    "typePersonal": "personal",
-    "recommendedContent": "Recommended content",
-    "exploreByDomain": "Explore by domain"
+  "labDemo": {
+    "run": "Run simulation",
+    "pause": "Pause",
+    "reset": "Reset",
+    "scenario": "Scenario",
+    "presets": {
+      "happy": "Normal",
+      "degraded": "Degraded",
+      "outage": "Outage"
+    },
+    "events": "Events",
+    "autoscaling": {
+      "traffic": "Traffic: {value} requests per second",
+      "instances": "Instances",
+      "latency": "Latency (p95)",
+      "cost": "Cost per hour",
+      "reading": "At {traffic} requests per second, the service scales to {instances} instances to hold latency down. More instances respond faster and cost more: that is the trade-off autoscaling manages."
+    },
+    "cloud": {
+      "pick": "Pick a component",
+      "complexity": "Operational complexity",
+      "costPressure": "Cost pressure",
+      "aspects": {
+        "role": "Role in the system",
+        "tradeoff": "Trade-off",
+        "cost": "Cost",
+        "scale": "Scale"
+      },
+      "cloudRun": {
+        "role": "Receives API requests and normalizes the data.",
+        "tradeoff": "Shipping is fast, but cold starts need tuning to stay out of the p95.",
+        "cost": "Pay per use, a good fit for uneven traffic.",
+        "scale": "Scales horizontally, with concurrency limits and minimum instances."
+      },
+      "pubSub": {
+        "role": "Separates intake from processing and absorbs spikes.",
+        "tradeoff": "Delivery can repeat, so consumers must be idempotent.",
+        "cost": "Cheap per message, but a growing backlog adds up.",
+        "scale": "Fans out to many consumers at high volume."
+      },
+      "worker": {
+        "role": "Runs business logic and enrichment in the background.",
+        "tradeoff": "Needs a retry policy and a dead letter queue for broken messages.",
+        "cost": "Follows the CPU and memory reserved.",
+        "scale": "Parallel consumers that respect the pace of the queue."
+      },
+      "bigQuery": {
+        "role": "Answers analytics and exploratory queries.",
+        "tradeoff": "A poorly written query turns into waste.",
+        "cost": "Storage is cheap. Queries cost by bytes scanned.",
+        "scale": "Elastic analytics layer with near real-time ingestion."
+      }
+    },
+    "drift": {
+      "level": "Shift in the data distribution: {value}%",
+      "accuracy": "Accuracy",
+      "precision": "Precision",
+      "recall": "Recall",
+      "retrain": "The model needs retraining: production data no longer looks like the training data.",
+      "stable": "The model is still stable. Worth keeping an eye on it."
+    },
+    "eventPipeline": {
+      "run": "Send a file",
+      "steps": [
+        "File upload",
+        "Cloud Storage",
+        "Pub/Sub",
+        "Cloud Run",
+        "BigQuery"
+      ],
+      "logs": [
+        "file uploaded by the user",
+        "object written to the bucket",
+        "event published to the Pub/Sub topic",
+        "worker read and transformed the data",
+        "row written to BigQuery"
+      ],
+      "throughput": "Throughput",
+      "perMinute": "{value} per minute",
+      "lag": "Processing lag",
+      "confidence": "Delivery confidence"
+    },
+    "dag": {
+      "tasks": {
+        "extract": "Extract",
+        "transform": "Transform",
+        "validate": "Validate",
+        "load": "Load"
+      },
+      "status": {
+        "idle": "waiting",
+        "running": "running",
+        "failed": "failed",
+        "done": "done"
+      },
+      "advance": "Advance task",
+      "retry": "Run again",
+      "failTransform": "Fail at Transform",
+      "failValidate": "Fail at Validate",
+      "reset": "Reset",
+      "activeTask": "Current task",
+      "retries": "Retries",
+      "health": "Pipeline health",
+      "degraded": "Degraded",
+      "critical": "Critical",
+      "healthy": "Healthy"
+    },
+    "mcp": {
+      "pick": "Pick a stage of the request",
+      "stage": "Stage",
+      "of": "{step} of {total}",
+      "latency": "Latency at this stage",
+      "trace": "Trace collected",
+      "log": "request reached {stage}",
+      "agent": {
+        "title": "Agent",
+        "body": "Plans the answer and chooses which tools to call, based on context and rules."
+      },
+      "server": {
+        "title": "MCP server",
+        "body": "Standardizes tool contracts and only forwards a call after checking authentication and permissions."
+      },
+      "github": {
+        "title": "GitHub",
+        "body": "Returns code and issues as structured context."
+      },
+      "jira": {
+        "title": "Jira",
+        "body": "Brings in tickets and delivery progress."
+      },
+      "database": {
+        "title": "Database",
+        "body": "Fetches the records that back the final answer."
+      }
+    },
+    "ml": {
+      "run": "Run pipeline",
+      "stages": [
+        "Dataset",
+        "Training",
+        "Validation",
+        "Deployment",
+        "Monitoring"
+      ],
+      "score": "Model score",
+      "checks": "Validation checks passed",
+      "coverage": "Monitoring coverage"
+    },
+    "multi": {
+      "run": "Compare both",
+      "traditional": "Traditional workflow",
+      "agentic": "Agent workflow",
+      "traditionalSteps": [
+        "Understand the task",
+        "Assign by hand",
+        "Run in sequence",
+        "Combine by hand",
+        "Deliver"
+      ],
+      "agenticSteps": [
+        "Planner agent",
+        "Task delegation",
+        "Tools in parallel",
+        "Reviewer agent",
+        "Final answer"
+      ],
+      "pace": "Pace",
+      "faster": "{value}% faster",
+      "parallelism": "Parallelism",
+      "tasks": "{value, plural, one {# task} other {# tasks}}",
+      "confidence": "Validation confidence"
+    },
+    "retry": {
+      "run": "Break the payment",
+      "steps": [
+        "Payment fails",
+        "Retry 1",
+        "Retry 2",
+        "Dead letter queue",
+        "Alert"
+      ],
+      "logs": [
+        "00:00 failure triggered in the payment service",
+        "00:01 retry policy, attempt 1",
+        "00:02 retry policy, attempt 2",
+        "00:03 message moved to the dead letter queue",
+        "00:04 alert sent: dead letter queue threshold reached"
+      ],
+      "retries": "Retries",
+      "dlq": "Messages in the dead letter queue",
+      "alert": "Alert",
+      "alertNo": "No",
+      "alertPending": "Pending",
+      "alertSent": "Sent"
+    }
+  },
+  "routeMap": {
+    "legend": "Specialties, each in the colour of its line on the map",
+    "label": "Map of case studies, projects and labs",
+    "server": "Server",
+    "serverDetail": "receives the question",
+    "agent": "Agent",
+    "agentDetail": "reads the question",
+    "search": "Search",
+    "searchDetail": "in what I built"
   }
 }

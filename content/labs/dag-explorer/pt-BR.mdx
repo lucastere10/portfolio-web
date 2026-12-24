@@ -1,15 +1,15 @@
 ---
-title: "Explorador de DAG"
-summary: "Explore dependências entre tasks, induza falhas e faça retry para entender o comportamento de orquestração."
-interactionPrompt: "Falhe e reexecute tasks"
+title: "Pipeline de dados com dependências"
+shortName: "Pipeline"
+summary: "Faça uma tarefa falhar e veja o que para, o que continua e de onde o pipeline retoma."
+interactionPrompt: "Faça uma tarefa falhar"
 narrative:
-  - "Entrou em um grafo de orquestração de pipeline."
-  - "Interagiu com mudanças de estado das tasks."
-  - "Compreendeu propagação de dependências e recuperação."
-  - "Percebeu profundidade no controle de workflows de dados em produção."
+  - "Extrair roda primeiro, porque as outras dependem dela."
+  - "Transformar só começa quando a anterior termina."
+  - "Validar barra dado ruim antes da carga."
+  - "Carregar só acontece com tudo aprovado."
 demonstrates:
-  - "Dependências de DAG"
-  - "Ciclo de vida de tasks"
-  - "Estratégia de retry"
-  - "Observabilidade de pipeline"
+  - "Dependência entre tarefas"
+  - "Retomada depois da falha"
+  - "Saúde do pipeline"
 ---

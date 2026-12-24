@@ -112,7 +112,7 @@ portfolio/
     │   ├── work/
     │   ├── projects/
     │   ├── labs/                     # demos = código, não conteúdo
-    │   ├── hero-chat/
+    │   ├── agent-chat/
     │   └── ui/
     │
     ├── content/                      # loaders + schemas (não o texto)

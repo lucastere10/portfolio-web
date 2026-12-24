@@ -1,15 +1,15 @@
 ---
-title: "DAG Explorer"
-summary: "Explore task dependencies, force failures, and retry to understand orchestration behavior."
-interactionPrompt: "Fail and rerun tasks"
+title: "Data pipeline with dependencies"
+shortName: "Pipeline"
+summary: "Make a task fail and see what stops, what continues and where the pipeline resumes."
+interactionPrompt: "Make a task fail"
 narrative:
-  - "Entered a pipeline orchestration graph."
-  - "Interacted with task state changes."
-  - "Understood dependency propagation and recovery."
-  - "Perceived depth in production data workflow control."
+  - "Extract runs first, because the others depend on it."
+  - "Transform only starts when the previous task finishes."
+  - "Validate stops bad data before the load."
+  - "Load only happens once everything passes."
 demonstrates:
-  - "DAG dependencies"
-  - "Task lifecycle"
-  - "Retry strategy"
-  - "Pipeline observability"
+  - "Task dependencies"
+  - "Resuming after a failure"
+  - "Pipeline health"
 ---

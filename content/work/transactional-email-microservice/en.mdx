@@ -1,20 +1,36 @@
 ---
-name: Transactional Email Microservice
-tagline: Queue-based decoupled microservice for email delivery
-impact: Decoupled microservice with message queue, reused across multiple products without code changes.
-context: Multiple company products needed to send transactional emails (confirmation, notification, alerts). Each product had its own duplicated implementation.
+name: "Transactional email microservice"
+shortName: "Queued email"
+tagline: "A queue-based email service shared by several products."
+impact: "One email service for several products. Senders publish to a queue and keep working when the email provider goes down."
+context: "Several of the company's products sent confirmation, notification and alert emails, and each one had its own implementation."
 challenges:
-  - Completely decoupling email sending from product business logic
-  - Ensuring reliable delivery even when the SMTP provider is unavailable
-  - Supporting dynamic templates without requiring a deployment for each content change
+  - "Taking email sending out of the logic of each product"
+  - "Delivering even when the SMTP provider is down"
+  - "Changing the content of an email without needing a deploy"
 decisions:
-  - title: Message queue as the public interface
-    reasoning: "Producers publish to the queue and are unaffected by SMTP unavailability. The consumer processes at the provider's rate, with automatic retry."
-  - title: Templates stored separately
-    reasoning: Templates in the database allow content changes without deployment. Producers send only the data payload.
-tradeoffs: "Asynchronous delivery means the sender doesn't immediately know if the email was sent. Acceptable for transactional emails where seconds of latency is tolerated."
-implementation: Python consumer reading from RabbitMQ queue, rendering Jinja2 templates, sending via SMTP with exponential retry. Dead letter queue for persistent failures with operational alerting.
+  - title: "The queue is the only way in"
+    reasoning: "The products publish to the queue and are not affected when SMTP goes down. The consumer sends at the pace of the provider and tries again when it fails."
+  - title: "Templates stored in the database"
+    reasoning: "The content changes without a deploy. The products send only the data that goes into the template."
+tradeoffs: "Sending is asynchronous, so whoever publishes does not know right away whether the email went out. For transactional email, a few seconds of delay are acceptable."
+implementation: "A Python consumer reads the RabbitMQ queue, builds the email with Jinja2 templates and sends it over SMTP. If it fails, it tries again at growing intervals. Whatever keeps failing goes to a dead letter queue, with an alert to operations."
 learnings:
-  - Dead letter queue is essential. Without it, failed emails are silently lost
-  - Rate limiting on the consumer prevents SMTP provider bans from burst sending
+  - "Without the dead letter queue, an email that fails disappears without anyone knowing"
+  - "Limiting the pace of the consumer keeps the provider from blocking it for sending too many messages"
+diagram:
+  description: "Products publish only the email data to a RabbitMQ queue. A Python consumer loads the template from the database, renders the message and sends it over SMTP, retrying with growing intervals. Whatever keeps failing goes to a dead letter queue with an alert."
+  highlight: "Highlighted, the queue: it is the only interface products know about, so an SMTP outage does not affect them."
+  nodes:
+    products: { label: "Products", detail: "publish the data" }
+    queue: { label: "RabbitMQ queue", detail: "public interface" }
+    consumer: { label: "Consumer", detail: "Python" }
+    templates: { label: "Templates", detail: "in the database" }
+    smtp: { label: "SMTP provider", detail: "exponential retry" }
+    dlq: { label: "Dead letter queue", detail: "failures and alert" }
+  trace:
+    - "A product publishes only the email data to the queue and moves on."
+    - "The consumer reads the message and builds the email with the template from the database."
+    - "The email goes out over SMTP. If that fails, it retries at growing intervals."
+    - "Whatever keeps failing goes to another queue, with an alert to operations."
 ---

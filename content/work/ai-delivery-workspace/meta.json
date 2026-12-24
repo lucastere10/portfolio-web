@@ -11,6 +11,70 @@
     "n8n",
     "Tailwind"
   ],
-  "featured": false,
-  "order": 8
+  "featured": true,
+  "order": 2,
+  "diagram": {
+    "key": "gate",
+    "nodes": [
+      {
+        "id": "app",
+        "col": 0,
+        "row": 0,
+        "rowSpan": 2
+      },
+      {
+        "id": "gate",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "pipeline",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "model",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "storage",
+        "col": 2,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "app",
+        "to": "gate"
+      },
+      {
+        "from": "gate",
+        "to": "pipeline",
+        "async": true
+      },
+      {
+        "from": "pipeline",
+        "to": "model",
+        "both": true
+      },
+      {
+        "from": "pipeline",
+        "to": "storage",
+        "both": true
+      },
+      {
+        "from": "app",
+        "to": "storage",
+        "both": true,
+        "async": true
+      }
+    ],
+    "trace": [
+      ["app", "gate"],
+      ["gate", "pipeline"],
+      ["pipeline", "model", "storage"],
+      ["app", "storage"]
+    ]
+  }
 }

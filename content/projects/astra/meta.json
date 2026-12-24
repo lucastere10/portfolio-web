@@ -21,10 +21,8 @@
   "featured": true,
   "order": 4,
   "links": {
-    "demo": "https://astra.caldasdev.com.br"
+    "demo": "https://astra.caldasdev.com.br",
+    "github": "https://github.com/lucastere10/astra-monorepo"
   },
-  "heroVisual": {
-    "accent": "#b45309",
-    "background": "linear-gradient(135deg, #0c0a08 0%, #1a1208 50%, #0c0a08 100%)"
-  }
+  "cover": "/projects/astra/cover.webp"
 }

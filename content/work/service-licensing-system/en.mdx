@@ -1,20 +1,37 @@
 ---
-name: Service Licensing System
-tagline: Token activation, permission management, and admin CRUDs
-impact: Licensing system with token activation, granular permission control, and complete admin panel.
-context: The product needed to control access to features by license plan, with self-service activation and centralized admin management.
+name: "Service licensing"
+shortName: "Licensing"
+tagline: "Single-use token activation and permissions per plan."
+impact: "Controls access to the features of each plan, with customers activating on their own and licenses managed in one place."
+context: "The product needed to unlock features according to the plan purchased. Customers had to activate the license on their own, and the team had to manage all of them in one place."
 challenges:
-  - Modeling granular permissions per feature without exploding schema complexity
-  - Token activation flow with expiration and single-use invalidation
-  - Admin panel with complete CRUDs without a pre-made admin framework
+  - "Controlling permission for each feature without making the database too complex"
+  - "Creating activation tokens that expire and work only once"
+  - "Building a complete admin panel without a ready-made framework"
 decisions:
-  - title: Single-use activation tokens
-    reasoning: Tokens generated at sale, hashed in the database, valid for N days. After use, marked as consumed. Prevents reuse and is easy to audit.
-  - title: Bit-flag permissions instead of junction table
-    reasoning: Permission count is fixed and small (<64). Bit-flag simplifies verification queries and reduces joins.
-tradeoffs: Bit-flag makes adding new permissions more rigid. Accepted given that the feature set is stable and small.
-implementation: .NET 8 + EF Core + PostgreSQL. Tokens with SHA-256 + salt hash. JWT for authenticated sessions with permission claims. REST controllers with policy-based authorization.
+  - title: "Single-use activation token"
+    reasoning: "The token is generated at the sale, stored as a hash and valid for a set number of days. Once used, it is marked and does not work again. It is also simple to audit."
+  - title: "Permissions as bit flags"
+    reasoning: "There are few permissions, under 64, and the number is fixed. Bit flags make the check simpler and reduce the joins a junction table would need."
+tradeoffs: "With bit flags, creating a new permission takes more work. That is acceptable because the features are few and rarely change."
+implementation: "A .NET 8 API with EF Core and PostgreSQL. Tokens use a salted SHA-256 hash. The session is a JWT that carries the permissions, and the REST endpoints authorize by policy."
 learnings:
-  - Never store tokens in plain text. Even activation tokens must be hashed
-  - Audit log in a separate table for each permission mutation is essential for support
+  - "A token is never stored in plain text, not even an activation one"
+  - "A separate log of every permission change is essential for support"
+diagram:
+  description: "A sale creates a single-use activation token, stored only as a hash. The .NET API validates and consumes the token, reads permissions from PostgreSQL and opens a JWT session carrying them. The admin panel manages licenses, and every permission change goes to the audit log."
+  highlight: "Highlighted, the single-use token: it expires, works only once and is never stored in plain text."
+  nodes:
+    sale: { label: "Sale", detail: "creates the token" }
+    token: { label: "Single-use token", detail: "stored as a hash" }
+    api: { label: "Activation API", detail: ".NET 8 and EF Core" }
+    session: { label: "JWT session", detail: "permissions in claims" }
+    admin: { label: "Admin panel", detail: "license management" }
+    db: { label: "PostgreSQL", detail: "permissions as bit flags" }
+    audit: { label: "Audit log", detail: "permission changes" }
+  trace:
+    - "The sale creates an activation token, stored only as a hash."
+    - "The customer uses the token, and the API checks that it is still valid and consumes it."
+    - "With the permissions of the plan, the API opens a JWT session."
+    - "When someone changes a permission in the panel, the change goes to the audit log."
 ---

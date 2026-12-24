@@ -1,20 +1,36 @@
 ---
-name: Microsserviço de Email Transacional
-tagline: Microsserviço desacoplado baseado em filas para envio de emails
-impact: Microsserviço desacoplado com fila de mensagens, reutilizado em múltiplos produtos sem alteração de código.
-context: Vários produtos da empresa precisavam enviar emails transacionais (confirmação, notificação, alertas). Cada produto tinha sua própria implementação duplicada.
+name: "Microsserviço de email transacional"
+shortName: "Email por fila"
+tagline: "Um serviço de email por fila, reaproveitado por vários produtos."
+impact: "Um único serviço de email para vários produtos. Quem envia publica em uma fila e não para quando o provedor de email cai."
+context: "Vários produtos da empresa enviavam emails de confirmação, notificação e alerta, e cada um tinha a própria implementação."
 challenges:
-  - Desacoplar completamente o envio de email da lógica de negócio dos produtos
-  - Garantir entrega confiável mesmo quando o provider SMTP está indisponível
-  - Suportar templates dinâmicos sem requerer deploy para cada mudança de conteúido
+  - "Tirar o envio de email de dentro da lógica de cada produto"
+  - "Entregar mesmo quando o provedor SMTP está fora do ar"
+  - "Mudar o conteúdo de um email sem precisar de deploy"
 decisions:
-  - title: Fila de mensagens como interface pública
-    reasoning: Produtores publicam na fila e não são afetados por indisponibilidade do SMTP. O consumidor processa na velocidade do provider, com retry automático.
-  - title: Templates armazenados separadamente
-    reasoning: Templates em banco de dados permitem alteração de conteúido sem deploy. Produtores enviam apenas o payload de dados.
-tradeoffs: Delivery assíncrono significa que o remetente não sabe imediatamente se o email foi enviado. Aceitável para emails transacionais onde latência de segundos é tolerada.
-implementation: Consumer Python lendo de fila RabbitMQ, renderizando templates Jinja2, enviando via SMTP com retry exponencial. Dead letter queue para falhas persistentes com alerta operacional.
+  - title: "A fila é a única porta de entrada"
+    reasoning: "Os produtos publicam na fila e não são afetados quando o SMTP cai. O consumidor envia no ritmo do provedor e tenta de novo quando falha."
+  - title: "Templates guardados no banco"
+    reasoning: "O conteúdo muda sem deploy. Os produtos mandam só os dados que entram no template."
+tradeoffs: "O envio é assíncrono, então quem publica não sabe na hora se o email saiu. Para email transacional, alguns segundos de atraso são aceitáveis."
+implementation: "Um consumidor em Python lê a fila do RabbitMQ, monta o email com templates Jinja2 e envia por SMTP. Se falhar, tenta de novo em intervalos cada vez maiores. O que continua falhando vai para uma dead letter queue, com alerta para a operação."
 learnings:
-  - Dead letter queue é essencial. Sem ela, emails falhos são perdidos silenciosamente
-  - Rate limiting no consumer evita ban do provider SMTP por envio em ráfagas
+  - "Sem a dead letter queue, o email que falha some sem ninguém saber"
+  - "Limitar o ritmo do consumidor evita que o provedor bloqueie o envio por excesso de mensagens"
+diagram:
+  description: "Os produtos publicam apenas os dados do email em uma fila RabbitMQ. Um consumidor em Python busca o template no banco, monta a mensagem e envia por SMTP, com novas tentativas em intervalos crescentes. O que continua falhando vai para uma dead letter queue com alerta."
+  highlight: "Em destaque, a fila: ela é a única interface que os produtos conhecem, então uma queda do SMTP não os afeta."
+  nodes:
+    products: { label: "Produtos", detail: "publicam os dados" }
+    queue: { label: "Fila RabbitMQ", detail: "interface pública" }
+    consumer: { label: "Consumidor", detail: "Python" }
+    templates: { label: "Templates", detail: "no banco, sem deploy" }
+    smtp: { label: "Provedor SMTP", detail: "retry exponencial" }
+    dlq: { label: "Dead letter queue", detail: "falhas com alerta" }
+  trace:
+    - "Um produto publica na fila só os dados do email e segue em frente."
+    - "O consumidor lê a mensagem e monta o email com o template do banco."
+    - "O envio sai por SMTP. Se falhar, ele tenta de novo em intervalos maiores."
+    - "O que continua falhando vai para outra fila, com alerta para a operação."
 ---

@@ -13,5 +13,77 @@
     "Kubernetes"
   ],
   "featured": false,
-  "order": 7
+  "order": 7,
+  "diagram": {
+    "key": "calibrate",
+    "nodes": [
+      {
+        "id": "upload",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "validate",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "split",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "history",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "calibrate",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "audit",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "export",
+        "col": 4,
+        "row": 0
+      }
+    ],
+    "edges": [
+      {
+        "from": "upload",
+        "to": "validate"
+      },
+      {
+        "from": "validate",
+        "to": "split"
+      },
+      {
+        "from": "history",
+        "to": "split"
+      },
+      {
+        "from": "split",
+        "to": "calibrate"
+      },
+      {
+        "from": "calibrate",
+        "to": "audit"
+      },
+      {
+        "from": "calibrate",
+        "to": "export"
+      }
+    ],
+    "trace": [
+      ["upload", "validate"],
+      ["history", "split"],
+      ["split", "calibrate"],
+      ["calibrate", "audit", "export"]
+    ]
+  }
 }

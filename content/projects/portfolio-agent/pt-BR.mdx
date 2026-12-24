@@ -1,0 +1,36 @@
+---
+name: "Agente do portfólio"
+shortName: "Agente do site"
+category: "Agente de IA"
+tagline: "O agente que responde perguntas sobre o meu trabalho neste site."
+overview: "Quem visita um portfólio costuma ter uma pergunta específica e pouco tempo. Este agente responde em português ou inglês e aponta para o case ou projeto certo. Ele roda em um serviço próprio, com Google ADK e FastAPI, e só o servidor do site conversa com ele: o navegador nunca acessa o agente diretamente."
+highlights:
+  - "Base de conhecimento gerada a partir do mesmo conteúdo que aparece no site, com checagem que falha quando os dois divergem"
+  - "Busca lexical no catálogo, sem banco vetorial, porque o acervo é pequeno e o resultado fica fácil de explicar e de testar"
+  - "Mais de um provedor de modelo, com troca automática quando um deles falha"
+  - "Testes que rodam sem chamar modelo nenhum, também no CI"
+features:
+  - "Conversa com contexto de sessão por até 30 minutos"
+  - "Classificação da intenção da pergunta antes da busca"
+  - "Recomendação de cases, projetos e labs junto com a resposta"
+  - "Limite de requisições e verificação de origem no servidor do site"
+technicalNotes: "O navegador chama uma rota do Next.js, que valida origem e limite de uso e só então fala com o serviço em FastAPI no Cloud Run. O orquestrador em ADK usa a busca no catálogo como ferramenta: tokenização, frases conhecidas e pesos por campo, com preferência por cases quando a pergunta é sobre experiência. Um script lê os arquivos de conteúdo do site e gera a base do agente."
+learnings:
+  - "Gerar a base a partir do conteúdo do site evita que o agente conte uma história diferente da página"
+  - "Com um acervo pequeno, busca lexical bem ajustada resolve sem o custo de operar embeddings"
+diagram:
+  description: "O chat no navegador chama uma rota do próprio site, que valida origem e limite de uso e repassa a pergunta ao agente em ADK e FastAPI. O agente busca no catálogo, que é gerado a partir do conteúdo do site, e usa um modelo de linguagem, com troca automática de provedor, para escrever a resposta."
+  highlight: "Em destaque, a busca no catálogo: o agente responde a partir do mesmo conteúdo que está nas páginas do site."
+  nodes:
+    chat: { label: "Chat", detail: "no navegador" }
+    bff: { label: "Servidor do site", detail: "origem e limite de uso" }
+    agent: { label: "Agente", detail: "ADK e FastAPI" }
+    retrieval: { label: "Busca no catálogo", detail: "lexical, sem embeddings" }
+    models: { label: "Modelos", detail: "OpenAI ou Gemini" }
+    content: { label: "Conteúdo do site", detail: "gera a base" }
+  trace:
+    - "A pergunta chega ao servidor do site, que confere a origem e o limite de uso."
+    - "O agente recebe a pergunta e procura no catálogo o que já foi publicado."
+    - "Um modelo escreve a resposta com o que a busca encontrou."
+    - "A resposta volta para a conversa com os links das páginas."
+---

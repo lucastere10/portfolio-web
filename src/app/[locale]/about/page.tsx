@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import portrait from "../../../../public/images/lucas-caldas-picture.jpg";
+import { GITHUB_URL, LINKEDIN_URL } from "@/components/profile-links";
 import { getAboutPage } from "@/content/pages";
 import { resolveLocaleParam } from "@/content/locales";
 import { Link } from "@/i18n/navigation";
@@ -16,8 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: localeParam } = await params;
   const locale = resolveLocaleParam(localeParam);
   const page = getAboutPage(locale);
-  const t = await getTranslations({ locale, namespace: "about" });
-  const title = t("eyebrow");
+  const t = await getTranslations({ locale, namespace: "nav" });
+  const title = t("about");
   const description = page.metaDescription ?? "";
   return {
     title,
@@ -37,92 +38,61 @@ export default async function AboutPage({ params }: Props) {
   const t = await getTranslations("about");
 
   return (
-    <div className="px-6 py-20 content-width-wide">
-      <div className="content-width">
-        <p className="text-mono text-xs tracking-widest uppercase text-muted-foreground mb-4">
-          {t("eyebrow")}
-        </p>
-
-        <div className="flex flex-col md:flex-row gap-10 md:gap-14 mb-20 items-start">
-          <div className="shrink-0 w-40 sm:w-48 md:w-56">
-            <Image
-              src="/images/lucas-caldas-picture.jpg"
-              alt="Lucas Caldas"
-              width={448}
-              height={560}
-              priority
-              className="w-full aspect-[4/5] object-cover object-top"
-            />
+    <div data-screen data-enter="play" className="screen screen-last page">
+      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_24rem]">
+        <Image
+          src={portrait}
+          alt={t("portraitAlt")}
+          sizes="(min-width: 1024px) 20rem, 16rem"
+          placeholder="blur"
+          priority
+          className="m-wipe-down aspect-[4/5] w-full max-w-[16rem] rounded-lg object-cover lg:max-w-none"
+        />
+        <div>
+          <h1 className="title-1">{page.headline}</h1>
+          <div className="mt-5 max-w-[50ch] space-y-3.5">
+            {page.intro.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
           </div>
-
-          <div className="min-w-0 flex-1">
-            <h1 className="font-display font-bold text-4xl tracking-tight mb-8">
-              {page.title}
-            </h1>
-
-            <div className="flex flex-col gap-5 max-w-[38rem]">
-              {page.intro.map((paragraph, index) => (
-                <p
-                  key={paragraph.slice(0, 32)}
-                  className={
-                    index === 0
-                      ? "text-base text-foreground leading-relaxed"
-                      : "text-base text-muted-foreground leading-relaxed"
-                  }
-                >
-                  {paragraph}
-                </p>
-              ))}
-            </div>
+          <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <Link href="/contact" className="btn btn-primary">
+              {t("contact")}
+            </Link>
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link"
+            >
+              LinkedIn
+            </a>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link"
+            >
+              GitHub
+            </a>
           </div>
         </div>
 
-        <div className="border-t border-border mb-16" />
-
-        <section className="mb-20">
-          <span className="section-label">{t("focusAreas")}</span>
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-8">
+        <section className="lg:col-start-2 xl:col-start-3">
+          <h2 className="title-2">{t("focusAreas")}</h2>
+          <dl className="m-each mt-3">
             {page.focusAreas.map(({ title, detail }) => (
-              <div key={title} className="flex flex-col gap-1.5">
-                <h3 className="text-sm font-semibold text-foreground">
-                  {title}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
+              <div
+                key={title}
+                className="border-t border-border py-3 last:border-b"
+              >
+                <dt className="font-semibold">{title}</dt>
+                <dd className="mt-0.5 text-[0.9375rem] text-muted-foreground">
                   {detail}
-                </p>
+                </dd>
               </div>
             ))}
-          </div>
-        </section>
-
-        <div className="border-t border-border mb-16" />
-
-        <section>
-          <span className="section-label">{t("links")}</span>
-          <div className="mt-8 flex flex-col sm:flex-row gap-4">
-            <a
-              href="https://linkedin.com/in/lucas-caldas50"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {t("linkedin")} <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-            <a
-              href="https://github.com/lucastere10"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {t("github")} <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:opacity-70 transition-opacity"
-            >
-              {t("contact")} <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          </dl>
         </section>
       </div>
     </div>
