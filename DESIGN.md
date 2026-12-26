@@ -57,6 +57,18 @@ Marinho e carmim conduzem a página, e cada linha do mapa tem a sua cor. O site 
 
 O subtítulo é a legenda do mapa: cada linha com a sua cor e o seu nome, que também são as especialidades. Com o mouse em um nome, a linha dele engrossa no mapa. No computador, título, legenda e campo têm a mesma largura (31rem) e formam um bloco só. O resto da tela é do mapa.
 
+### A conversa
+
+Com a primeira pergunta, a abertura vira conversa: título, legenda e sugestões saem, o campo vai para o topo e a coluna inteira fica com a resposta. O mapa não muda de tamanho.
+
+- **A linha segue o campo.** Ela sai do campo de pergunta, então sobe com ele e desce até o servidor com curvas de 45 graus. O trem faz esse caminho a cada pergunta. O começo da rota é medido na tela (`follow` em `route-map.tsx`) e desenhado por `leadPath` em `geometry.ts`.
+- **Uma pergunta por vez.** A pergunta é o título da resposta. As anteriores ficam recolhidas no fim do texto.
+- **"Para ler mais" está sempre à vista.** Se o texto não couber, rola o texto, não a lista. Cada página traz a cor da linha, o nome e o tipo. Com o mouse em uma delas, o mapa desenha o caminho até a estação.
+- **Cada coisa aparece uma vez.** A plaquinha do mapa some durante a conversa e volta só com o mouse em uma estação.
+- No fim ficam uma ou duas sugestões ainda não perguntadas. "Nova conversa" volta para a abertura, sem repetir a entrada, e o agente esquece o que foi dito.
+- No celular a resposta começa logo abaixo do campo, e a página rola normalmente. Entre 1024 e 1279px, as páginas da resposta ficam na linha vertical da direita.
+- Resposta com quatro páginas precisa caber sem rolagem em 1366x657.
+
 ### O que a resposta acende
 
 - A rota larga vai **só até a primeira página que a resposta cita**, e o trem fica parado ali. Linha larga passando pela estação parece que o trem seguiu viagem.
@@ -92,7 +104,7 @@ Uma ideia só: **a linha se constrói, e cada coisa aparece quando ela chega**. 
 - Cada entrada toca uma vez por visita à página. Seção termina em até 1,3 segundo. Na abertura, dá para ler e perguntar em pouco mais de 1 segundo, e o mapa termina em 3.
 - O conteúdo nunca depende de animação: sem JavaScript ou com `prefers-reduced-motion`, tudo aparece pronto.
 - Nada fica em movimento sem parar. A seta do botão se mexe duas vezes e depois só com o mouse em cima.
-- Sem biblioteca de animação: CSS e `IntersectionObserver` bastam.
+- **Biblioteca de animação só na conversa.** O Motion cuida da coluna da abertura, onde o campo muda de lugar e o que sai precisa animar antes de sumir. Ele carrega depois da página (`motion-features.ts`), e quem escreve um componente ali usa `m.`, não `motion.`. No resto do site, CSS e `IntersectionObserver` bastam.
 
 ## O que não volta
 

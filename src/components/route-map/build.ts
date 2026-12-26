@@ -19,8 +19,9 @@ export const TEXT = {
 };
 
 /** From the question field to the first station. */
-export const LEAD = { delay: 1, duration: 0.25 };
-export const TRUNK_BUILD = { delay: 1.15, duration: 0.45 };
+export const LEAD = { delay: 1, duration: 0.3 };
+/** From the first station to the search. */
+export const TRUNK_BUILD = { delay: 1.2, duration: 0.4 };
 /** Same order as the lines, from top to bottom. */
 const STARTS = [1.5, 1.75, 1.6, 1.9, 1.7];
 /** Map units per second, on average. */
@@ -48,4 +49,8 @@ export function arrival(line: number, point: Point): number {
 
 /** When the trunk gets to one of the parts of the agent. */
 export const trunkArrival = (x: number): number =>
-  round(TRUNK_BUILD.delay + TRUNK_BUILD.duration * timeFor(x / TRUNK.search));
+  round(
+    TRUNK_BUILD.delay +
+      TRUNK_BUILD.duration *
+        timeFor((x - TRUNK.server) / (TRUNK.search - TRUNK.server)),
+  );

@@ -1,7 +1,17 @@
 "use client";
 
-import { useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from "react";
 import { useTranslations } from "next-intl";
+import { cancelFrame, frame } from "motion/react";
 import type { LineId, RouteLine, RouteStop } from "@/content/route-map";
 import { Link } from "@/i18n/navigation";
 import { when } from "@/lib/motion";
@@ -15,6 +25,8 @@ import {
   TRUNK_BUILD,
 } from "./build";
 import {
+  leadLength,
+  leadPath,
   lineName,
   linePath,
   MAP,
@@ -23,6 +35,7 @@ import {
   TRUNK,
   tripPath,
   type LabelSide,
+  type Point,
   type StopPosition,
 } from "./geometry";
 import { LineMark } from "./line-stop";
@@ -43,6 +56,15 @@ const at = (x: number, y: number): CSSProperties => ({
 const REST = 7;
 const LIT = 15;
 
+/** The question field before it is measured: level with the trunk, and far
+    enough for the line to come out from behind it on any screen. */
+const FIELD: Point = { x: -1100, y: 0 };
+/** The line follows the field for this long after it starts to move, in ms. */
+const FOLLOW = 1200;
+
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 const LABEL: Record<LabelSide, string> = {
   below: "left-1/2 top-full mt-1.5 -translate-x-1/2 text-center",
   left: "right-full top-1/2 mr-2 -translate-y-1/2 text-right",
@@ -59,7 +81,7 @@ function trainRun(status: RouteStatus, hasStop: boolean): TrainRun {
     return { mode: "wait", from: TRUNK.agent, to: TRUNK.search };
   }
   if (status === "failed") {
-    return { mode: "travel", from: 0, to: TRUNK.server, ms: 500 };
+    return { mode: "travel", from: "field", to: TRUNK.server, ms: 500 };
   }
   if (status === "answered") {
     /* An answer that leads to no page ends at the search. */
@@ -67,7 +89,7 @@ function trainRun(status: RouteStatus, hasStop: boolean): TrainRun {
       ? { mode: "travel", from: TRUNK.search, ms: 1700 }
       : { mode: "travel", from: TRUNK.search, to: TRUNK.search, ms: 1 };
   }
-  return { mode: "travel", from: 0, ms: 2200 };
+  return { mode: "travel", from: "field", ms: 2200 };
 }
 
 export function RouteMap({
@@ -75,6 +97,11 @@ export function RouteMap({
   route,
   status,
   highlight,
+  preview,
+  onPreview,
+  fieldRef,
+  talking,
+  returned,
   onVisit,
   className,
   style,
@@ -85,16 +112,28 @@ export function RouteMap({
   status: RouteStatus;
   /** Line to bring forward, from the legend. */
   highlight: LineId | null;
+  /** Station to show the way to, wherever its name was pointed at. */
+  preview: string | null;
+  onPreview: (key: string | null) => void;
+  /** The question field, where the route starts. */
+  fieldRef: RefObject<HTMLElement | null>;
+  /** There is a conversation: the field is at the top. */
+  talking: boolean;
+  /** Back from a conversation: the map is already built. */
+  returned: boolean;
   onVisit: (key: string) => void;
   className?: string;
   style?: CSSProperties;
 }) {
   const t = useTranslations("routeMap");
-  const [preview, setPreview] = useState<string | null>(null);
   /** The trip whose train has already reached the station. */
   const [arrivedTrip, setArrivedTrip] = useState<string | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const leadRef = useRef<SVGPathElement>(null);
   const routeRef = useRef<SVGPathElement>(null);
+  const hoveredRef = useRef<SVGPathElement>(null);
   const trainRef = useRef<SVGGElement>(null);
+  const leadSize = useRef(leadLength(FIELD));
 
   const stops = useMemo(() => {
     const all = new Map<string, Placed>();
@@ -113,26 +152,83 @@ export function RouteMap({
   /* The trip the map opens with waits for the lines to be there. */
   const [openingTrip] = useState(trip);
   const run = trainRun(status, Boolean(first));
-  useTrain(
+  const hovered = preview ? stops.get(preview) : undefined;
+  const repaint = useTrain({
     routeRef,
     trainRef,
-    tripPath(destination.row, destination.position),
-    run.mode === "travel" && trip === openingTrip
-      ? { ...run, delay: TRAIN_DELAY * 1000 }
-      : run,
-    () => setArrivedTrip(trip),
-  );
+    leadRef: leadSize,
+    trip: destination.key,
+    run:
+      run.mode === "travel" && trip === openingTrip && !returned
+        ? { ...run, delay: TRAIN_DELAY * 1000 }
+        : run,
+    onArrive: () => setArrivedTrip(trip),
+  });
+
+  /* The routes start at the question field, wherever it is now. Written to the
+     SVG directly: while the field moves, this runs every frame. */
+  const follow = useCallback(() => {
+    const field = fieldRef.current?.getBoundingClientRect();
+    const map = svgRef.current?.getBoundingClientRect();
+    if (!field || !map || map.width === 0) return;
+    const unit = MAP.width / map.width;
+    const y = field.top + field.height / 2 - map.top - map.height / 2;
+    const start: Point = {
+      x: (field.right - map.left) * unit,
+      y: Math.abs(y) < 2 ? 0 : y * unit,
+    };
+    leadSize.current = leadLength(start);
+    leadRef.current?.setAttribute("d", leadPath(start));
+    routeRef.current?.setAttribute(
+      "d",
+      tripPath(start, destination.row, destination.position),
+    );
+    if (hovered) {
+      hoveredRef.current?.setAttribute(
+        "d",
+        tripPath(start, hovered.row, hovered.position),
+      );
+    }
+    repaint.current();
+  }, [fieldRef, destination, hovered, repaint]);
+
+  useIsomorphicLayoutEffect(follow, [follow]);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(follow);
+    if (fieldRef.current) observer.observe(fieldRef.current);
+    if (svgRef.current) observer.observe(svgRef.current);
+    return () => observer.disconnect();
+  }, [fieldRef, follow]);
+
+  /* In the same frame as the field, right after it is in its place. */
+  useEffect(() => {
+    const until = performance.now() + FOLLOW;
+    const step = () => {
+      follow();
+      if (performance.now() > until) cancelFrame(step);
+    };
+    frame.postRender(step, true);
+    return () => cancelFrame(step);
+  }, [talking, follow]);
 
   const arrived =
     arrivedTrip === trip && (status === "idle" || status === "answered");
   /* With an answer on the map, the other names step back. */
   const answered = arrived && status === "answered" && Boolean(first);
-  const hovered = preview ? stops.get(preview) : undefined;
   const lit = new Set(hovered ? [hovered.key] : arrived ? route : []);
-  const sign = hovered ?? (arrived ? first : undefined);
+  /* A conversation already has the pages of the answer in it. */
+  const sign = hovered ?? (arrived && !talking ? first : undefined);
 
   return (
-    <div className={cn("[container-type:size]", className)} style={style}>
+    <div
+      className={cn(
+        /* Before it is measured, the line from the field would go past it. */
+        "[clip-path:inset(-100vmax_-100vmax_-100vmax_-0.5rem)] [container-type:size]",
+        className,
+      )}
+      style={style}
+    >
       <div
         className="absolute inset-y-0 left-(--lead) right-0"
         style={
@@ -144,25 +240,8 @@ export function RouteMap({
           } as CSSProperties
         }
       >
-        {/* From the question field to the map: at rest, and lit on top. */}
-        <span
-          aria-hidden="true"
-          className="m-grow-x absolute right-full top-1/2 w-(--lead) -translate-y-1/2 bg-track"
-          style={{
-            height: `calc(var(--u) * ${REST})`,
-            ...when(LEAD.delay, LEAD.duration),
-          }}
-        />
-        <span
-          aria-hidden="true"
-          data-line={(hovered ?? destination).line}
-          className="m-grow-x absolute right-full top-1/2 w-(--lead) -translate-y-1/2 bg-route"
-          style={{
-            height: `calc(var(--u) * ${LIT})`,
-            ...when(TRAIN_DELAY - LEAD.duration, LEAD.duration),
-          }}
-        />
         <svg
+          ref={svgRef}
           aria-hidden="true"
           viewBox={`0 ${-MAP.height / 2} ${MAP.width} ${MAP.height}`}
           className="absolute left-0 top-1/2 -translate-y-1/2 overflow-visible"
@@ -173,10 +252,17 @@ export function RouteMap({
         >
           <g strokeWidth={REST}>
             <path
+              ref={leadRef}
+              className="track m-draw"
+              pathLength={1}
+              style={when(LEAD.delay, LEAD.duration)}
+              d={leadPath(FIELD)}
+            />
+            <path
               className="track m-draw"
               pathLength={1}
               style={when(TRUNK_BUILD.delay, TRUNK_BUILD.duration)}
-              d={`M0 0H${TRUNK.search}`}
+              d={`M${TRUNK.server} 0H${TRUNK.search}`}
             />
             {lines.map((line, i) => (
               <path
@@ -201,7 +287,7 @@ export function RouteMap({
             <path
               ref={routeRef}
               data-line={destination.line}
-              d={tripPath(destination.row, destination.position)}
+              d={tripPath(FIELD, destination.row, destination.position)}
               className="route"
               strokeWidth={LIT}
               /* Unlit until the first run, so nothing flashes on load. */
@@ -213,8 +299,9 @@ export function RouteMap({
           {hovered ? (
             <path
               key={hovered.key}
+              ref={hoveredRef}
               data-line={hovered.line}
-              d={tripPath(hovered.row, hovered.position)}
+              d={tripPath(FIELD, hovered.row, hovered.position)}
               pathLength={1}
               className="route route-draw"
               strokeWidth={LIT}
@@ -319,12 +406,12 @@ export function RouteMap({
                           onClick={() => onVisit(stop.key)}
                           onPointerEnter={(event) => {
                             if (event.pointerType === "mouse") {
-                              setPreview(stop.key);
+                              onPreview(stop.key);
                             }
                           }}
-                          onPointerLeave={() => setPreview(null)}
-                          onFocus={() => setPreview(stop.key)}
-                          onBlur={() => setPreview(null)}
+                          onPointerLeave={() => onPreview(null)}
+                          onFocus={() => onPreview(stop.key)}
+                          onBlur={() => onPreview(null)}
                           className="group absolute flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"
                           style={{
                             ...at(position.x, position.y),
