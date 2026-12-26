@@ -105,14 +105,20 @@ export function MessageContent({
     );
   }
 
-  for (const line of lines) {
-    const bullet = line.match(/^\s*[-*]\s+(.+)$/);
+  const BULLET = /^\s*[-*]\s+(.+)$/;
+  for (const [i, line] of lines.entries()) {
+    const bullet = line.match(BULLET);
     if (bullet) {
       listItems.push(bullet[1]);
       continue;
     }
     flushList();
     if (line.trim() === "") {
+      /* A list has its own space around it. */
+      const besideList = [lines[i - 1], lines[i + 1]].some(
+        (near) => near !== undefined && BULLET.test(near),
+      );
+      if (besideList) continue;
       blocks.push(<div key={`br-${blockKey++}`} className="h-3" />);
       continue;
     }

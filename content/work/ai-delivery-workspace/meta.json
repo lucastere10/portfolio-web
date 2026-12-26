@@ -73,8 +73,8 @@
     "trace": [
       ["app", "gate"],
       ["gate", "pipeline"],
-      ["pipeline", "model", "storage"],
-      ["app", "storage"]
+      ["pipeline", "storage", "pipeline", "model", "pipeline", "storage"],
+      ["storage", "app"]
     ]
   }
 }

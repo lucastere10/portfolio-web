@@ -166,7 +166,6 @@ function CasePanel({
           autoplay
           compact={compact}
           fit
-          brief={!compact}
           className="mt-8 grow xl:mt-4"
         />
       ) : null}

@@ -24,7 +24,11 @@
   },
   "diagram": {
     "play": "Ver o caminho",
-    "stop": "Parar"
+    "pause": "Pausar",
+    "resume": "Continuar",
+    "previous": "Passo anterior",
+    "next": "Próximo passo",
+    "step": "Passo {current} de {total}"
   },
   "home": {
     "readCase": "Ler o case",
@@ -39,6 +43,7 @@
   },
   "agent": {
     "placeholder": "O que você quer saber?",
+    "placeholderNext": "Pergunte outra coisa",
     "send": "Perguntar",
     "suggestions": "Perguntas para começar",
     "statusOk": "Agente no ar.",
@@ -52,6 +57,14 @@
     "thinking": "Procurando nos cases e projetos",
     "retry": "Tentar de novo",
     "related": "Para ler mais",
+    "types": {
+      "work": "Case",
+      "projects": "Projeto",
+      "labs": "Lab"
+    },
+    "newConversation": "Nova conversa",
+    "previous": "Perguntas anteriores ({count})",
+    "next": "Perguntas para continuar",
     "errorUnavailable": "O agente não respondeu. Tente de novo em alguns segundos ou fale comigo pela página de contato.",
     "errorTimeout": "O agente demorou demais para responder. Tente de novo.",
     "errorRateLimited": "Foram muitas perguntas em pouco tempo. Espere um minuto e tente de novo."

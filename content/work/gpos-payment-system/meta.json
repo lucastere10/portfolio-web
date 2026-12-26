@@ -69,7 +69,7 @@
     "trace": [
       ["terminals", "mtls"],
       ["mtls", "api"],
-      ["api", "pix", "cards"],
+      ["api", "pix", "api", "cards"],
       ["api", "log"]
     ]
   }
