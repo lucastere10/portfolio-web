@@ -81,6 +81,8 @@
 
   /* A stretch with no line of its own, or not travelled yet. */
   --track: #c5cedb;
+  /* Where a walkthrough has not got to: has to be seen without a colour. */
+  --track-ahead: #a9b5c7;
   /* `line` is a line at rest and `route` the lit stretch of it. Both take the
      colour of the closest [data-line]; what tells them apart is the width. */
   --line: var(--track);
@@ -149,6 +151,7 @@ html.dark {
   --ring: #f1f5fa;
 
   --track: #3a4f73;
+  --track-ahead: #4c628a;
   --route: #d9434e;
   --line-agents: #d9434e;
   --line-agents-ink: #f4656e;
@@ -503,6 +506,11 @@ html.dark {
     fill: none;
     stroke: var(--line);
     stroke-linejoin: round;
+    transition: stroke 300ms ease-out;
+  }
+  /* A walkthrough takes the colour away until the train goes by. */
+  .line-ahead {
+    stroke: var(--track-ahead);
   }
   .route {
     fill: none;
@@ -529,14 +537,28 @@ html.dark {
     transition:
       background-color 200ms ease-out,
       border-color 200ms ease-out,
+      box-shadow 200ms ease-out,
       transform 200ms ease-out;
   }
   .station[data-state="key"] {
     background: var(--foreground);
   }
-  .station[data-state="active"] {
+  .station[data-state="active"],
+  .station[data-state="here"] {
     border-color: var(--route);
     background: var(--route);
+  }
+  /* The walkthrough: not there yet, already by, and where the train stopped. */
+  .station[data-state="ahead"] {
+    border-color: var(--input);
+  }
+  .station[data-state="passed"] {
+    border-color: var(--route);
+  }
+  .station[data-state="here"] {
+    box-shadow:
+      0 0 0 0.1875rem var(--background),
+      0 0 0 0.375rem var(--route);
   }
 
   /* Picked by the answer: in the colour of its line, with a white center and a
@@ -821,6 +843,7 @@ html.dark {
       animation: none !important;
       stroke-dashoffset: 0;
     }
+    .line,
     .station {
       transition: none !important;
     }

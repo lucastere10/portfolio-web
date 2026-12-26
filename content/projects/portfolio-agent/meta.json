@@ -79,8 +79,8 @@
     "trace": [
       ["chat", "bff"],
       ["bff", "agent", "retrieval"],
-      ["agent", "models"],
-      ["chat", "bff", "agent"]
+      ["retrieval", "agent", "models"],
+      ["models", "agent", "bff", "chat"]
     ]
   }
 }

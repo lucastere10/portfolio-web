@@ -24,7 +24,11 @@
   },
   "diagram": {
     "play": "Follow the route",
-    "stop": "Stop"
+    "pause": "Pause",
+    "resume": "Continue",
+    "previous": "Previous step",
+    "next": "Next step",
+    "step": "Step {current} of {total}"
   },
   "home": {
     "readCase": "Read the case study",

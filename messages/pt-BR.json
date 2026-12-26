@@ -24,7 +24,11 @@
   },
   "diagram": {
     "play": "Ver o caminho",
-    "stop": "Parar"
+    "pause": "Pausar",
+    "resume": "Continuar",
+    "previous": "Passo anterior",
+    "next": "Próximo passo",
+    "step": "Passo {current} de {total}"
   },
   "home": {
     "readCase": "Ler o case",

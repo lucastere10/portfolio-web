@@ -61,7 +61,24 @@ describe("diagram", () => {
       'edge points to unknown node "y"',
       'node "b" has no label',
       'label for unknown node "z"',
+      'trace goes from "a" to "b" without a line',
       "trace steps differ between meta.json and text",
     ]);
+  });
+
+  it("reports a step that goes where there is no line", () => {
+    const nodes = [...meta.nodes, { id: "c", col: 2, row: 0, rowSpan: 1 }];
+    const issues = collectDiagramIssues(
+      {
+        ...meta,
+        nodes,
+        trace: [
+          ["a", "b", "a"],
+          ["a", "c"],
+        ],
+      },
+      { ...locale, nodes: { ...locale.nodes, c: { label: "C" } } },
+    );
+    expect(issues).toEqual(['trace goes from "a" to "c" without a line']);
   });
 });

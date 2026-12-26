@@ -12,7 +12,7 @@ Marinho e carmim conduzem a página, e cada linha do mapa tem a sua cor. O site 
 - **Carmim** (`--brand`): a cor de destaque fora das linhas, como sublinhado de link e item atual. É também a cor da linha de agentes.
 - **Cor de linha**: agentes em carmim, pagamentos em azul, produtos em ocre, dados e visão em verde-petróleo, backend e nuvem em ameixa. A cor diz a que linha a coisa pertence e nunca decora.
 - Para colorir um trecho, use `data-line="payments"` no elemento de fora: `--line`, `--route` e `--brand` mudam para tudo que está dentro. Não escreva a cor no componente.
-- **Cor é a linha, largura é o movimento.** Linha parada é fina, trecho percorrido é largo, na mesma cor. Não use transparência para apagar uma linha: ela fica com tom pastel.
+- **Cor é a linha, largura é o movimento.** Linha parada é fina, trecho percorrido é largo, na mesma cor. Não use transparência para apagar uma linha: ela fica com tom pastel. A única hora em que uma linha perde a cor é no percurso do diagrama, e ali ela fica cinza (`--track-ahead`).
 - Fora do mapa, a cor sempre vem com o nome da linha por perto (`LineMark`), porque sozinha ela não explica nada.
 - Cores de status (`--status-ok`, `--status-warn`, `--destructive`) só repetem o que o texto já diz.
 
@@ -29,9 +29,23 @@ Marinho e carmim conduzem a página, e cada linha do mapa tem a sua cor. O site 
 - Cada linha da home tem traçado próprio: sai da busca, vira e termina em lugares diferentes, e acaba na última estação. Só a de produtos segue para fora da tela, porque continua na seção "Produtos no ar". Os traçados e o lugar de cada estação ficam em `src/components/route-map/geometry.ts`.
 - Linha só vira a 45 graus. Estação é círculo; peça que atende vários caminhos é cápsula.
 - Linha tracejada é assíncrono (fila, agenda, polling). A seta mostra o sentido; linha sem seta é ida e volta.
-- Cada diagrama tem **uma** estação cheia: a decisão de arquitetura mais importante. A legenda explica essa peça, então ela continua cheia durante o passo a passo.
+- Cada diagrama tem **uma** estação cheia: a decisão de arquitetura mais importante. A placa explica essa peça com o mapa parado. Durante o percurso ela fica só no contorno, para não disputar atenção com o passo atual.
 - A miniatura das listas sai do mesmo dado, então cada case tem uma marca própria sem ilustração genérica.
 - Em largura pequena o mapa vira uma linha vertical, com o nome ao lado de cada estação.
+
+### O percurso do diagrama
+
+"Ver o caminho" leva o trem pelo sistema, um passo de cada vez. Quem olha precisa saber, sem procurar, onde está, de onde veio e o que falta.
+
+- **O que falta** fica cinza. **O que já passou** fica na cor da linha, fino. **O passo atual** é largo e cheio, e se acende atrás do trem.
+- O trem é o mesmo da home (`src/components/route-map/train.tsx`). Ele para antes da estação onde o passo termina, e ela ganha um anel.
+- A ordem das estações está no `trace` do `meta.json` e conta o que o texto do passo diz. Uma estação pode aparecer duas vezes: a API vai ao banco, volta e só então abre a sessão. `pnpm validate:locales` acusa um passo entre estações sem linha.
+- O trem nunca anda contra a seta de uma linha de mão única. Nesse caso ele some e entra na estação seguinte.
+- **A placa** diz o passo em letra grande. No computador fica acima do mapa; no celular fica abaixo dele e presa à tela, porque os dois não cabem juntos.
+- Cada passo dura o tempo de ler o texto dele (`stepMs` em `src/components/diagram/journey.ts`). Dá para pausar, voltar e avançar.
+- No fim, o mapa volta ao repouso, com todas as cores e a estação principal cheia.
+- Com `prefers-reduced-motion` o trem não anda: ele já aparece parado no fim do passo.
+- Os rótulos têm espaço reservado acima e abaixo do mapa. Quando a altura não dá, fica só o nome da estação, sem o detalhe.
 
 ### Onde ficam os dados
 

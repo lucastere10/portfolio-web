@@ -32,9 +32,9 @@
     ],
     "trace": [
       ["user", "agent"],
-      ["agent", "model"],
+      ["agent", "model", "agent"],
       ["agent", "toolbox", "jira"],
-      ["user", "agent"]
+      ["jira", "toolbox", "agent", "user"]
     ]
   }
 }

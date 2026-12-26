@@ -31,7 +31,9 @@ export const diagramMetaSchema = z.object({
   key: z.string().min(1),
   nodes: z.array(diagramNodeMetaSchema).min(2),
   edges: z.array(diagramEdgeSchema).min(1),
-  /** Nodes lit at each step of the walkthrough, in order. */
+  /** Where the train goes at each step of the walkthrough, station by station.
+      A station can come up twice. Against the arrow of a one-way line there is
+      no ride: the train leaves the map and comes in at the next station. */
   trace: z.array(z.array(z.string().min(1)).min(1)).optional(),
 });
 
@@ -93,7 +95,19 @@ export function collectDiagramIssues(
   }
   for (const step of meta.trace ?? []) {
     for (const id of step) {
-      if (!ids.has(id)) issues.push(`trace lights unknown node "${id}"`);
+      if (!ids.has(id)) issues.push(`trace goes to unknown node "${id}"`);
+    }
+    for (const [i, to] of step.entries()) {
+      const from = step[i - 1];
+      if (from === undefined || !ids.has(from) || !ids.has(to)) continue;
+      const joined = meta.edges.some(
+        (edge) =>
+          (edge.from === from && edge.to === to) ||
+          (edge.from === to && edge.to === from),
+      );
+      if (!joined) {
+        issues.push(`trace goes from "${from}" to "${to}" without a line`);
+      }
     }
   }
   if ((meta.trace?.length ?? 0) !== (locale.trace?.length ?? 0)) {

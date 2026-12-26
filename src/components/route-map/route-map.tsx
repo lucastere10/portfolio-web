@@ -26,7 +26,8 @@ import {
   type StopPosition,
 } from "./geometry";
 import { LineMark } from "./line-stop";
-import { TRAIN_HALF, useTrain, type TrainRun } from "./use-train";
+import { Train } from "./train";
+import { useTrain, type TrainRun } from "./use-train";
 
 export type RouteStatus = "idle" | "asking" | "answered" | "failed";
 
@@ -206,29 +207,7 @@ export function RouteMap({
               /* Unlit until the first run, so nothing flashes on load. */
               style={{ strokeDasharray: "0 9999" }}
             />
-            <g ref={trainRef} style={{ opacity: 0 }}>
-              <rect
-                x={-TRAIN_HALF}
-                y={-13}
-                width={TRAIN_HALF * 2}
-                height={26}
-                rx={9}
-                fill="var(--foreground)"
-                stroke="var(--background)"
-                strokeWidth={4}
-              />
-              {[-13, 0, 13].map((x) => (
-                <rect
-                  key={x}
-                  x={x - 4}
-                  y={-4.5}
-                  width={8}
-                  height={9}
-                  rx={2}
-                  fill="var(--background)"
-                />
-              ))}
-            </g>
+            <Train ref={trainRef} />
           </g>
 
           {hovered ? (

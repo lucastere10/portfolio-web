@@ -74,7 +74,7 @@
       ["stripe", "webhooks"],
       ["webhooks", "idempotency"],
       ["idempotency", "handlers", "db"],
-      ["reconcile", "stripe", "db"]
+      ["reconcile", "stripe", "reconcile", "db"]
     ]
   }
 }

@@ -81,9 +81,9 @@
     ],
     "trace": [
       ["upload", "validate"],
-      ["history", "split"],
+      ["validate", "split", "history", "split"],
       ["split", "calibrate"],
-      ["calibrate", "audit", "export"]
+      ["calibrate", "audit", "calibrate", "export"]
     ]
   }
 }
