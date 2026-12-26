@@ -11,6 +11,8 @@ export function QuestionForm({
   id,
   onAsk,
   busy = false,
+  placeholder,
+  formRef,
   inputRef,
   className,
   style,
@@ -18,6 +20,8 @@ export function QuestionForm({
   id: string;
   onAsk: (question: string) => void;
   busy?: boolean;
+  placeholder: string;
+  formRef?: Ref<HTMLFormElement>;
   inputRef?: Ref<HTMLInputElement>;
   className?: string;
   style?: CSSProperties;
@@ -28,6 +32,7 @@ export function QuestionForm({
 
   return (
     <form
+      ref={formRef}
       className={cn(
         "flex h-16 items-center rounded-full border-[0.1875rem] border-foreground bg-background p-1.5 pl-5 focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-ring sm:pl-6",
         className,
@@ -38,6 +43,10 @@ export function QuestionForm({
         if (!canSend) return;
         onAsk(value);
         setValue("");
+        /* The keyboard of a phone would cover the answer. */
+        if (window.matchMedia("(pointer: coarse)").matches) {
+          (document.activeElement as HTMLElement | null)?.blur();
+        }
       }}
     >
       <input
@@ -48,7 +57,7 @@ export function QuestionForm({
         maxLength={MAX_LENGTH}
         autoComplete="off"
         enterKeyHint="send"
-        placeholder={t("placeholder")}
+        placeholder={placeholder}
         onChange={(event) => setValue(event.target.value)}
         className="h-full min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-muted-foreground placeholder:opacity-100"
       />

@@ -65,7 +65,7 @@
     ],
     "trace": [
       ["products", "queue"],
-      ["queue", "consumer", "templates"],
+      ["queue", "consumer", "templates", "consumer"],
       ["consumer", "smtp"],
       ["consumer", "dlq"]
     ]

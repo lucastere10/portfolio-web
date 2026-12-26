@@ -42,7 +42,6 @@ export function DiagramGlyph({
       <DiagramTracks
         tracks={tracks.map((track) => ({ ...track, arrow: null }))}
         width={LINE}
-        isActive={() => false}
       />
       {stations.map(({ node, center, span }) => {
         const key = node.id === diagram.key;

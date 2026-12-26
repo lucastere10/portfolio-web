@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { linePath, MAP, placeStops, tripPath, type Point } from "./geometry";
+import {
+  leadLength,
+  leadPath,
+  linePath,
+  MAP,
+  placeStops,
+  tripPath,
+  TRUNK,
+  type Point,
+} from "./geometry";
 
 const pointsOf = (path: string): Point[] =>
   path
@@ -9,6 +18,13 @@ const pointsOf = (path: string): Point[] =>
       const [x, y] = point.split(" ").map(Number);
       return { x, y };
     });
+
+const expectOnlyMapTurns = (points: Point[]) =>
+  points.slice(1).forEach((point, i) => {
+    const dx = Math.abs(point.x - points[i].x);
+    const dy = Math.abs(point.y - points[i].y);
+    expect(dx < 0.01 || dy < 0.01 || Math.abs(dx - dy) < 0.01).toBe(true);
+  });
 
 describe("route map geometry", () => {
   it("keeps every stop inside the map and apart from its neighbours", () => {
@@ -32,15 +48,31 @@ describe("route map geometry", () => {
   it("ends every trip at its stop, turning only at 45 degrees", () => {
     for (let line = 0; line < 5; line++) {
       for (const stop of placeStops(line, 5)) {
-        const points = pointsOf(tripPath(line, stop));
+        const points = pointsOf(tripPath({ x: -70, y: -330 }, line, stop));
         const end = points.at(-1)!;
         expect(end.x).toBeCloseTo(stop.x);
         expect(end.y).toBeCloseTo(stop.y);
+        expectOnlyMapTurns(points);
+      }
+    }
+  });
+
+  it("follows the question field from the trunk to the top of the screen", () => {
+    /* From no room at all beside the field to a very wide screen. */
+    for (const x of [0, -70, -330]) {
+      expect(pointsOf(leadPath({ x, y: 0 }))).toEqual([
+        { x, y: 0 },
+        { x: TRUNK.server, y: 0 },
+      ]);
+      for (const y of [-2, -30, -350]) {
+        const points = pointsOf(leadPath({ x, y }));
+        expect(points[0]).toEqual({ x, y });
+        expect(points.at(-1)).toEqual({ x: TRUNK.server, y: 0 });
+        expectOnlyMapTurns(points);
         points.slice(1).forEach((point, i) => {
-          const dx = Math.abs(point.x - points[i].x);
-          const dy = Math.abs(point.y - points[i].y);
-          expect(dx < 0.01 || dy < 0.01 || Math.abs(dx - dy) < 0.01).toBe(true);
+          expect(point.x).toBeGreaterThanOrEqual(points[i].x);
         });
+        expect(leadLength({ x, y })).toBeGreaterThan(TRUNK.server - x);
       }
     }
   });

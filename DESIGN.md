@@ -12,7 +12,7 @@ Marinho e carmim conduzem a página, e cada linha do mapa tem a sua cor. O site 
 - **Carmim** (`--brand`): a cor de destaque fora das linhas, como sublinhado de link e item atual. É também a cor da linha de agentes.
 - **Cor de linha**: agentes em carmim, pagamentos em azul, produtos em ocre, dados e visão em verde-petróleo, backend e nuvem em ameixa. A cor diz a que linha a coisa pertence e nunca decora.
 - Para colorir um trecho, use `data-line="payments"` no elemento de fora: `--line`, `--route` e `--brand` mudam para tudo que está dentro. Não escreva a cor no componente.
-- **Cor é a linha, largura é o movimento.** Linha parada é fina, trecho percorrido é largo, na mesma cor. Não use transparência para apagar uma linha: ela fica com tom pastel.
+- **Cor é a linha, largura é o movimento.** Linha parada é fina, trecho percorrido é largo, na mesma cor. Não use transparência para apagar uma linha: ela fica com tom pastel. A única hora em que uma linha perde a cor é no percurso do diagrama, e ali ela fica cinza (`--track-ahead`).
 - Fora do mapa, a cor sempre vem com o nome da linha por perto (`LineMark`), porque sozinha ela não explica nada.
 - Cores de status (`--status-ok`, `--status-warn`, `--destructive`) só repetem o que o texto já diz.
 
@@ -29,9 +29,23 @@ Marinho e carmim conduzem a página, e cada linha do mapa tem a sua cor. O site 
 - Cada linha da home tem traçado próprio: sai da busca, vira e termina em lugares diferentes, e acaba na última estação. Só a de produtos segue para fora da tela, porque continua na seção "Produtos no ar". Os traçados e o lugar de cada estação ficam em `src/components/route-map/geometry.ts`.
 - Linha só vira a 45 graus. Estação é círculo; peça que atende vários caminhos é cápsula.
 - Linha tracejada é assíncrono (fila, agenda, polling). A seta mostra o sentido; linha sem seta é ida e volta.
-- Cada diagrama tem **uma** estação cheia: a decisão de arquitetura mais importante. A legenda explica essa peça, então ela continua cheia durante o passo a passo.
+- Cada diagrama tem **uma** estação cheia: a decisão de arquitetura mais importante. A placa explica essa peça com o mapa parado. Durante o percurso ela fica só no contorno, para não disputar atenção com o passo atual.
 - A miniatura das listas sai do mesmo dado, então cada case tem uma marca própria sem ilustração genérica.
 - Em largura pequena o mapa vira uma linha vertical, com o nome ao lado de cada estação.
+
+### O percurso do diagrama
+
+"Ver o caminho" leva o trem pelo sistema, um passo de cada vez. Quem olha precisa saber, sem procurar, onde está, de onde veio e o que falta.
+
+- **O que falta** fica cinza. **O que já passou** fica na cor da linha, fino. **O passo atual** é largo e cheio, e se acende atrás do trem.
+- O trem é o mesmo da home (`src/components/route-map/train.tsx`). Ele para antes da estação onde o passo termina, e ela ganha um anel.
+- A ordem das estações está no `trace` do `meta.json` e conta o que o texto do passo diz. Uma estação pode aparecer duas vezes: a API vai ao banco, volta e só então abre a sessão. `pnpm validate:locales` acusa um passo entre estações sem linha.
+- O trem nunca anda contra a seta de uma linha de mão única. Nesse caso ele some e entra na estação seguinte.
+- **A placa** diz o passo em letra grande. No computador fica acima do mapa; no celular fica abaixo dele e presa à tela, porque os dois não cabem juntos.
+- Cada passo dura o tempo de ler o texto dele (`stepMs` em `src/components/diagram/journey.ts`). Dá para pausar, voltar e avançar.
+- No fim, o mapa volta ao repouso, com todas as cores e a estação principal cheia.
+- Com `prefers-reduced-motion` o trem não anda: ele já aparece parado no fim do passo.
+- Os rótulos têm espaço reservado acima e abaixo do mapa. Quando a altura não dá, fica só o nome da estação, sem o detalhe.
 
 ### Onde ficam os dados
 
@@ -42,6 +56,18 @@ Marinho e carmim conduzem a página, e cada linha do mapa tem a sua cor. O site 
 ### A legenda da abertura
 
 O subtítulo é a legenda do mapa: cada linha com a sua cor e o seu nome, que também são as especialidades. Com o mouse em um nome, a linha dele engrossa no mapa. No computador, título, legenda e campo têm a mesma largura (31rem) e formam um bloco só. O resto da tela é do mapa.
+
+### A conversa
+
+Com a primeira pergunta, a abertura vira conversa: título, legenda e sugestões saem, o campo vai para o topo e a coluna inteira fica com a resposta. O mapa não muda de tamanho.
+
+- **A linha segue o campo.** Ela sai do campo de pergunta, então sobe com ele e desce até o servidor com curvas de 45 graus. O trem faz esse caminho a cada pergunta. O começo da rota é medido na tela (`follow` em `route-map.tsx`) e desenhado por `leadPath` em `geometry.ts`.
+- **Uma pergunta por vez.** A pergunta é o título da resposta. As anteriores ficam recolhidas no fim do texto.
+- **"Para ler mais" está sempre à vista.** Se o texto não couber, rola o texto, não a lista. Cada página traz a cor da linha, o nome e o tipo. Com o mouse em uma delas, o mapa desenha o caminho até a estação.
+- **Cada coisa aparece uma vez.** A plaquinha do mapa some durante a conversa e volta só com o mouse em uma estação.
+- No fim ficam uma ou duas sugestões ainda não perguntadas. "Nova conversa" volta para a abertura, sem repetir a entrada, e o agente esquece o que foi dito.
+- No celular a resposta começa logo abaixo do campo, e a página rola normalmente. Entre 1024 e 1279px, as páginas da resposta ficam na linha vertical da direita.
+- Resposta com quatro páginas precisa caber sem rolagem em 1366x657.
 
 ### O que a resposta acende
 
@@ -78,7 +104,7 @@ Uma ideia só: **a linha se constrói, e cada coisa aparece quando ela chega**. 
 - Cada entrada toca uma vez por visita à página. Seção termina em até 1,3 segundo. Na abertura, dá para ler e perguntar em pouco mais de 1 segundo, e o mapa termina em 3.
 - O conteúdo nunca depende de animação: sem JavaScript ou com `prefers-reduced-motion`, tudo aparece pronto.
 - Nada fica em movimento sem parar. A seta do botão se mexe duas vezes e depois só com o mouse em cima.
-- Sem biblioteca de animação: CSS e `IntersectionObserver` bastam.
+- **Biblioteca de animação só na conversa.** O Motion cuida da coluna da abertura, onde o campo muda de lugar e o que sai precisa animar antes de sumir. Ele carrega depois da página (`motion-features.ts`), e quem escreve um componente ali usa `m.`, não `motion.`. No resto do site, CSS e `IntersectionObserver` bastam.
 
 ## O que não volta
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { AgentChatResponse, UIChatMessage } from "@/lib/agent/types";
 import { trackSiteInteraction } from "@/lib/analytics/labs-analytics";
@@ -67,6 +67,8 @@ export function useAgentChat() {
   const [response, setResponse] = useState(kept.response);
   const [loading, setLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(readSessionId);
+  /* Number of the current question. An answer to an older one is ignored. */
+  const current = useRef(0);
 
   useEffect(() => {
     /* A question without its answer yet is not worth keeping. */
@@ -78,6 +80,7 @@ export function useAgentChat() {
       const text = question.trim();
       if (!text || loading) return;
 
+      const turn = ++current.current;
       const session = sessionId ?? undefined;
       trackSiteInteraction(SURFACE, "message_sent", { session_id: session });
 
@@ -94,6 +97,7 @@ export function useAgentChat() {
 
       try {
         const data = await fetchAgentChat(text, sessionId);
+        if (turn !== current.current) return;
         try {
           localStorage.setItem(SESSION_KEY, data.session_id);
         } catch {
@@ -111,6 +115,7 @@ export function useAgentChat() {
           session_id: data.session_id,
         });
       } catch (err) {
+        if (turn !== current.current) return;
         const reason = err instanceof Error ? err.message : "unknown";
         trackSiteInteraction(SURFACE, "chat_error", {
           label: reason.slice(0, 64),
@@ -127,11 +132,25 @@ export function useAgentChat() {
           { id: `e-${Date.now()}`, role: "assistant", content, retry: text },
         ]);
       } finally {
-        setLoading(false);
+        if (turn === current.current) setLoading(false);
       }
     },
     [loading, sessionId, t],
   );
 
-  return { messages, response, loading, sessionId, ask };
+  /** Back to the start. The agent forgets what was said too. */
+  const reset = useCallback(() => {
+    current.current++;
+    try {
+      localStorage.removeItem(SESSION_KEY);
+    } catch {
+      // Private mode: there was nothing stored.
+    }
+    setSessionId(null);
+    setMessages([]);
+    setResponse(null);
+    setLoading(false);
+  }, []);
+
+  return { messages, response, loading, sessionId, ask, reset };
 }

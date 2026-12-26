@@ -24,7 +24,11 @@
   },
   "diagram": {
     "play": "Follow the route",
-    "stop": "Stop"
+    "pause": "Pause",
+    "resume": "Continue",
+    "previous": "Previous step",
+    "next": "Next step",
+    "step": "Step {current} of {total}"
   },
   "home": {
     "readCase": "Read the case study",
@@ -39,6 +43,7 @@
   },
   "agent": {
     "placeholder": "What would you like to know?",
+    "placeholderNext": "Ask something else",
     "send": "Ask",
     "suggestions": "Questions to start with",
     "statusOk": "Agent online.",
@@ -52,6 +57,14 @@
     "thinking": "Looking through case studies and projects",
     "retry": "Try again",
     "related": "Read more",
+    "types": {
+      "work": "Case study",
+      "projects": "Project",
+      "labs": "Lab"
+    },
+    "newConversation": "New conversation",
+    "previous": "Previous questions ({count})",
+    "next": "Questions to go on with",
     "errorUnavailable": "The agent did not answer. Try again in a few seconds, or reach me through the contact page.",
     "errorTimeout": "The agent took too long to answer. Try again.",
     "errorRateLimited": "Too many questions in a short time. Wait a minute and try again."

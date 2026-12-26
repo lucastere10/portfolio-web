@@ -171,10 +171,42 @@ const upTo = (line: number, stop: Point): Point[] => [
   p(stop.x, stop.y),
 ];
 
-/** From the search station to one stop. */
-export const branchPath = (line: number, stop: Point): string =>
-  draw(upTo(line, stop));
+/** Size of the turns between the question field and the first station. */
+const BEND = 24;
+/** Straight bits at each end: out of the field, and into the station. */
+const OUT = 6;
+const INTO = 14;
+
+/**
+ * From the question field to the first station. The field is level with the
+ * trunk in the opening. In a conversation it is at the top of the screen, and
+ * the line comes down to the agent.
+ */
+function leadPoints(field: Point): Point[] {
+  const station = p(TRUNK.server, 0);
+  const height = Math.abs(field.y);
+  if (height < 1) return [p(field.x, 0), station];
+
+  const left = field.x + OUT;
+  const right = station.x - INTO;
+  const bend = Math.max(0, Math.min(BEND, height / 2, (right - left) / 2));
+  const x = (left + right) / 2;
+  const side = Math.sign(field.y);
+  return [
+    field,
+    p(x - bend, field.y),
+    p(x, field.y - side * bend),
+    p(x, side * bend),
+    p(x + bend, 0),
+    station,
+  ];
+}
+
+export const leadPath = (field: Point): string => draw(leadPoints(field));
+
+export const leadLength = (field: Point): number =>
+  pathLength(leadPoints(field));
 
 /** The whole trip: from the question field to one stop. */
-export const tripPath = (line: number, stop: Point): string =>
-  draw([p(0, 0), p(TRUNK.search, 0), ...upTo(line, stop)]);
+export const tripPath = (field: Point, line: number, stop: Point): string =>
+  draw([...leadPoints(field), p(TRUNK.search, 0), ...upTo(line, stop)]);
