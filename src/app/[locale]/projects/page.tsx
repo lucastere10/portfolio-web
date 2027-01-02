@@ -46,7 +46,7 @@ export default async function ProjectsPage({ params }: Props) {
       <PageHeader title={t("title")} intro={t("intro")} />
       {/* On a computer the covers follow the height of the window, so that the
           whole list fits in one screen. */}
-      <ul className="mt-6 [--cover:clamp(5rem,13svh,9rem)] low:mt-4">
+      <ul className="mt-6 [--cover:clamp(4.5rem,11.3svh,9rem)] low:mt-4">
         {projects.map((project, i) => (
           <li
             key={project.slug}

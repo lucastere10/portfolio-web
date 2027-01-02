@@ -1,0 +1,31 @@
+---
+name: "Helix"
+category: "Conferência fiscal"
+tagline: "Lê os XMLs das notas fiscais e mostra o que conferir antes de fechar o mês."
+overview: "Quem cuida da contabilidade de várias empresas recebe as notas fiscais em muitos arquivos XML. O Helix lê esses arquivos, organiza notas, itens e impostos por empresa e por mês, e aponta o que merece revisão. Também estima o imposto do mês, para comparar com a apuração oficial. Não emite nota e não substitui o contador."
+highlights:
+  - "Os alertas vêm de regras escritas em código, sem IA, e levam à nota de origem"
+  - "O mês decide a regra: PIS e Cofins antes da reforma tributária, CBS e IBS depois"
+  - "Se falta a tabela do Simples para o período, o Helix não calcula com outra no lugar"
+  - "Uma importação interrompida continua do último lote, sem repetir notas"
+features:
+  - "Importação de NF-e e NFC-e, em XML ou ZIP"
+  - "Alertas de NCM, CFOP, CNPJ, nota repetida e cancelada"
+  - "Estimativa para Simples, Lucro Presumido e Lucro Real"
+  - "Diferença entre a receita declarada e a das notas"
+  - "Várias empresas na mesma conta"
+  - "Entrada por link no email, sem senha"
+technicalNotes: "O navegador envia os arquivos direto para o Cloud Storage, e uma tarefa no Cloud Tasks chama o worker, que lê os XMLs de dentro do ZIP e grava em lotes. As regras fiscais ficam em um pacote Python separado da API, com a fonte de cada uma anotada. Para testar, um gerador próprio cria notas fictícias com os defeitos que o Helix precisa achar. Um só trace acompanha o clique, a API, a fila e o worker."
+metrics:
+  - label: "Stack"
+    value: "Next.js 16 + FastAPI"
+  - label: "Documentos"
+    value: "NF-e e NFC-e"
+  - label: "Regras"
+    value: "Em código, sem IA"
+  - label: "Deploy"
+    value: "Cloud Run"
+learnings:
+  - "Em conta de imposto, recusar o cálculo é melhor do que entregar um número feito com a regra errada"
+  - "Notas fictícias com defeitos conhecidos permitem testar cada alerta sem usar dados de ninguém"
+---

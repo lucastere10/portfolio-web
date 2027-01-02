@@ -46,10 +46,10 @@ describe("route map", () => {
           : line,
       ),
     });
-    expect(routeMapSchema.safeParse(withStops("products", 6)).success).toBe(
+    expect(routeMapSchema.safeParse(withStops("products", 7)).success).toBe(
       true,
     );
-    expect(routeMapSchema.safeParse(withStops("products", 7)).success).toBe(
+    expect(routeMapSchema.safeParse(withStops("products", 8)).success).toBe(
       false,
     );
     expect(routeMapSchema.safeParse(withStops("payments", 6)).success).toBe(
