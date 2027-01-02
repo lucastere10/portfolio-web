@@ -17,8 +17,8 @@ export const LINE_IDS = [
 export type LineId = (typeof LINE_IDS)[number];
 
 /** The labels of a line have to fit side by side. The one with the personal
-    projects is the longest, and has room for one more. */
-export const maxStops = (line: LineId): number => (line === "products" ? 6 : 5);
+    projects is the longest, and has room for two more. */
+export const maxStops = (line: LineId): number => (line === "products" ? 7 : 5);
 
 const stopKeySchema = z.string().regex(/^(work|projects|labs)\/[a-z0-9-]+$/);
 

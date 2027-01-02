@@ -1,0 +1,27 @@
+{
+  "slug": "helix",
+  "domain": "TaxTech / Tax Compliance",
+  "stack": [
+    "Next.js 16",
+    "React 19",
+    "TypeScript",
+    "Tailwind CSS 4",
+    "shadcn/ui",
+    "FastAPI",
+    "Python",
+    "SQLAlchemy",
+    "PostgreSQL",
+    "OpenTelemetry",
+    "Resend",
+    "Cloud Storage",
+    "Cloud Tasks",
+    "Cloud Run"
+  ],
+  "status": "live",
+  "featured": true,
+  "order": 5,
+  "links": {
+    "demo": "https://helix.caldasdev.com.br/"
+  },
+  "cover": "/projects/helix/cover.webp"
+}
