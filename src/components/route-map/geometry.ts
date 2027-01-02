@@ -60,7 +60,15 @@ const COURSES: Course[] = [
   /* Straight on and off the screen: the projects section picks it up. */
   {
     points: [p(302, 0), p(OFF_SCREEN, 0)],
-    stops: [p(500, 0), p(595, 0), p(690, 0), p(800, 0), p(905, 0), p(995, 0)],
+    stops: [
+      p(470, 0),
+      p(562, 0),
+      p(643, 0),
+      p(726, 0),
+      p(819, 0),
+      p(912, 0),
+      p(995, 0),
+    ],
     name: { ...p(1050, 0), place: "above" },
   },
   {

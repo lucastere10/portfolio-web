@@ -1,0 +1,31 @@
+---
+name: "Helix"
+category: "Tax review"
+tagline: "Reads the XML files of Brazilian invoices and shows what to check before closing the month."
+overview: "Whoever does the accounting of several companies receives their invoices as many XML files. Helix reads those files, organizes invoices, items and taxes by company and by month, and points out what deserves a review. It also estimates the tax of the month, to compare with the official figure. It does not issue invoices and does not replace the accountant."
+highlights:
+  - "Alerts come from rules written in code, without AI, and lead to the invoice behind them"
+  - "The month decides the rule: PIS and Cofins before the Brazilian tax reform, CBS and IBS after it"
+  - "If the Simples table for the period is missing, Helix does not calculate with another one"
+  - "An interrupted import resumes from the last batch, without repeating invoices"
+features:
+  - "Import of NF-e and NFC-e invoices, as XML or ZIP"
+  - "Alerts for product and tax codes, CNPJ, repeated and cancelled invoices"
+  - "Estimate for the three main Brazilian tax regimes"
+  - "Gap between the declared revenue and the invoices"
+  - "Several companies in the same account"
+  - "Sign-in by email link, with no password"
+technicalNotes: "The browser uploads the files straight to Cloud Storage, and a Cloud Tasks job calls the worker, which reads the XMLs inside the ZIP and saves them in batches. The tax rules live in a Python package apart from the API, with the source of each one written down. For testing, a generator of its own creates fictional invoices with the defects Helix has to find. A single trace follows the click, the API, the queue and the worker."
+metrics:
+  - label: "Stack"
+    value: "Next.js 16 + FastAPI"
+  - label: "Documents"
+    value: "NF-e and NFC-e"
+  - label: "Rules"
+    value: "In code, without AI"
+  - label: "Deploy"
+    value: "Cloud Run"
+learnings:
+  - "With taxes, refusing to calculate is better than delivering a number made with the wrong rule"
+  - "Fictional invoices with known defects let you test each alert without using anyone's data"
+---

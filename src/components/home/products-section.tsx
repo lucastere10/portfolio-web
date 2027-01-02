@@ -45,7 +45,7 @@ export async function ProductsSection({
             style={when(0, CROSSING)}
             className="m-grow-x absolute left-1/2 top-[0.65625rem] hidden h-[0.3125rem] w-screen -translate-x-1/2 bg-line xl:block"
           />
-          <ul className="relative grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-8 xl:grid-cols-6 xl:gap-x-7">
+          <ul className="relative grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-8 xl:grid-cols-7 xl:gap-x-6">
             {products.map((product, i) => (
               <li
                 key={product.slug}
@@ -68,7 +68,7 @@ export async function ProductsSection({
                   <ProjectCover
                     project={product}
                     decorative
-                    sizes="(min-width: 1280px) 15vw, (min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
+                    sizes="(min-width: 1280px) 13vw, (min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
                   />
                 </Link>
                 <h3 className="title-3 m-rise mt-4">{product.name}</h3>

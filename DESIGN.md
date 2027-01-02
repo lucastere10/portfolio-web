@@ -49,7 +49,7 @@ Marinho e carmim conduzem a página, e cada linha do mapa tem a sua cor. O site 
 
 ### Onde ficam os dados
 
-- Mapa da home: ordem das estações em `content/pages/home/map.json`, nome das linhas no MDX da home, nome curto da estação em `shortName` de cada conteúdo. Todo case, projeto e lab precisa ter uma estação. Cabem cinco por linha, e seis na de projetos pessoais (`maxStops` em `src/content/route-map.ts`).
+- Mapa da home: ordem das estações em `content/pages/home/map.json`, nome das linhas no MDX da home, nome curto da estação em `shortName` de cada conteúdo. Todo case, projeto e lab precisa ter uma estação. Cabem cinco por linha, e sete na de projetos pessoais (`maxStops` em `src/content/route-map.ts`).
 - Diagrama de cada sistema: estrutura no `meta.json`, palavras no MDX de cada idioma.
 - `pnpm validate:locales` acusa quando qualquer um dos dois diverge do conteúdo.
 
@@ -89,7 +89,7 @@ O mapa mostra a arquitetura real do agente deste site (servidor, agente ADK, bus
 - Listas são paradas de uma linha, e cases, labs e projetos se agrupam pelas linhas do mapa, com os mesmos nomes.
 - Na home, os cases ficam em um explorador: todas as estações à esquerda, com o nome curto do mapa, e o diagrama da escolhida ao lado. No celular a estação abre no lugar.
 - Cartão só quando o conteúdo é um objeto de verdade.
-- Print de projeto é apoio, não capa: pequeno nas listas. Em Projetos ele acompanha a altura da janela, para os sete caberem em uma tela.
+- Print de projeto é apoio, não capa: pequeno nas listas. Em Projetos ele acompanha a altura da janela, para os oito caberem em uma tela.
 - Seção começa direto no título. A home termina na faixa marinho do contato, junto do rodapé.
 
 ## Movimento
