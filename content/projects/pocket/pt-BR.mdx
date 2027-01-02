@@ -1,0 +1,31 @@
+---
+name: "Pocket"
+category: "Pré-vendas com IA"
+tagline: "Da reunião com o cliente à proposta: a IA prepara em cinco etapas, e uma pessoa revisa e decide."
+overview: "Quem vende sai de uma reunião com um brief, uma transcrição ou notas soltas. O Pocket lê esse material e prepara o escopo, a arquitetura, o backlog, a estimativa em horas e a proposta. Uma pessoa revisa o texto, marca como pronto e baixa o documento."
+highlights:
+  - "Cinco agentes em sequência fixa, com Google ADK. Nenhum modelo decide o próximo passo"
+  - "Cada etapa é validada e salva na hora. Se uma falha, a execução continua dela"
+  - "A IA nunca marca a proposta como pronta, e o texto original dela fica guardado"
+  - "Quando um modelo falha, o pedido passa para o próximo, da OpenAI ao Gemini"
+features:
+  - "Contexto em PDF, Word, Excel, texto ou transcrição"
+  - "Andamento de cada etapa, com o que ela produziu"
+  - "Email quando termina, para quem saiu da página"
+  - "Aviso do que falta no contexto"
+  - "Estimativa em horas, com faixa e premissas"
+  - "Proposta editável, em PDF ou Markdown"
+technicalNotes: "A web em Next.js só conversa com a API em FastAPI, que guarda o estado. O pedido vira uma tarefa no Cloud Tasks, e um worker separado executa a sequência. O texto dos arquivos é extraído por código, sem IA, e os agentes são instruídos a tratá-lo como dado, nunca como ordem. As regras de arquitetura, estimativa e texto comercial ficam em arquivos com versão. Cada chamada ao modelo registra tempo e custo."
+metrics:
+  - label: "Stack"
+    value: "Next.js 16 + FastAPI"
+  - label: "Agentes"
+    value: "5, em sequência"
+  - label: "IA"
+    value: "OpenAI + Gemini"
+  - label: "Deploy"
+    value: "Cloud Run"
+learnings:
+  - "Quando a ordem das etapas é conhecida, uma sequência fixa é mais fácil de testar e de retomar do que um agente que coordena os outros"
+  - "Em uma espera longa, mostrar o que cada etapa está fazendo importa tanto quanto reduzir o tempo"
+---

@@ -16,6 +16,10 @@ export const LINE_IDS = [
 
 export type LineId = (typeof LINE_IDS)[number];
 
+/** The labels of a line have to fit side by side. The one with the personal
+    projects is the longest, and has room for one more. */
+export const maxStops = (line: LineId): number => (line === "products" ? 6 : 5);
+
 const stopKeySchema = z.string().regex(/^(work|projects|labs)\/[a-z0-9-]+$/);
 
 export const routeMapSchema = z.object({
@@ -23,10 +27,14 @@ export const routeMapSchema = z.object({
   start: stopKeySchema,
   lines: z
     .array(
-      z.object({
-        id: z.enum(LINE_IDS),
-        stops: z.array(stopKeySchema).min(1).max(5),
-      }),
+      z
+        .object({
+          id: z.enum(LINE_IDS),
+          stops: z.array(stopKeySchema).min(1),
+        })
+        .refine(({ id, stops }) => stops.length <= maxStops(id), {
+          error: "more stations than the line has room for",
+        }),
     )
     .length(LINE_IDS.length),
 });

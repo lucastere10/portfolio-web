@@ -57,10 +57,10 @@ const COURSES: Course[] = [
     stops: [p(480, -116), p(605, -175), p(755, -175)],
     name: { ...p(755, -175), place: "after" },
   },
-  /* Straight on and off the screen: the products section picks it up. */
+  /* Straight on and off the screen: the projects section picks it up. */
   {
     points: [p(302, 0), p(OFF_SCREEN, 0)],
-    stops: [p(500, 0), p(625, 0), p(750, 0), p(875, 0)],
+    stops: [p(500, 0), p(595, 0), p(690, 0), p(800, 0), p(905, 0), p(995, 0)],
     name: { ...p(1050, 0), place: "above" },
   },
   {

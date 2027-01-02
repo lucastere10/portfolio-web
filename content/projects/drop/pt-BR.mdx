@@ -1,21 +1,21 @@
 ---
 name: "Drop"
 category: "Análise de dados com IA"
-tagline: "Envie uma planilha e receba análise, gráficos e um chat para perguntar sobre os dados."
-overview: "Você envia um CSV, Excel ou JSON e o Drop mostra o que há nele: campos vazios, linhas repetidas, valores fora da curva e uma nota de qualidade. Depois a IA escreve um resumo para quem vai decidir e responde perguntas em português. Dá para testar sem criar conta."
+tagline: "Suas planilhas viram um relatório com gráficos, e os dados pessoais são mascarados antes do envio."
+overview: "Você solta arquivos CSV, Excel ou JSON. O Drop mascara os dados pessoais no navegador, cruza as tabelas e entrega um relatório com manchete, de 3 a 5 achados com gráfico, ressalvas e próximos passos. Depois dá para conversar com os dados e pedir mudanças no relatório. Funciona sem criar conta."
 highlights:
-  - "O modelo de linguagem escolhe quais gráficos fazem sentido, mas não escreve os números. O servidor calcula os valores a partir do arquivo"
-  - "A nota de qualidade e os primeiros gráficos saem do pandas, sem IA"
-  - "Quando um modelo fica indisponível, o pedido passa para o próximo, entre OpenAI e Gemini"
-  - "Cada uso de IA gasta créditos, e eles voltam sozinhos quando a tarefa falha"
+  - "Os nomes que o Drop reconhece não saem do computador. O servidor recusa o envio se ainda achar CPF, CNPJ ou email"
+  - "A IA escolhe os achados e escreve, mas não digita números no relatório: o código põe o valor calculado"
+  - "Quem acha os padrões é a estatística, com um teste que descarta coincidências"
+  - "Uma página pública mostra o que o Drop acha, inventa e erra"
 features:
-  - "Nota de qualidade de S a F, que considera campos vazios, repetições e valores fora da curva"
-  - "Resumo e pontos de atenção escritos por IA"
-  - "Chat sobre os dados, que também cria gráficos"
-  - "Painel de gráficos que dá para arrastar e redimensionar"
-  - "Link público para compartilhar uma análise"
-  - "Teste sem conta, com planilhas de exemplo. A análise expira em 24 horas"
-technicalNotes: "No envio, a API em Django limpa o arquivo, calcula o perfil com pandas e já devolve a análise. O que depende de IA vira uma tarefa no Cloud Tasks, e a tela consulta o andamento até terminar. O modelo recebe o perfil dos dados e algumas linhas de exemplo, não o arquivo inteiro. Quando ele propõe um gráfico, o servidor confere se as colunas existem antes de montar. O acesso é por link enviado no email."
+  - "Relatório em uma página, com PDF e link para compartilhar"
+  - "Sete tipos de achado, cada um com o seu gráfico"
+  - "Conversa que responde perguntas e muda o relatório"
+  - "A consulta por trás de cada resposta, à vista"
+  - "Aviso quando um mês ou ano comparado está incompleto"
+  - "Exemplo pronto, sem criar conta"
+technicalNotes: "O navegador lê e mascara os arquivos, e a API em Django recebe só o resultado. O pandas procura os achados, e uma tarefa no Cloud Tasks pede o texto à IA. A conversa é um agente com quatro ferramentas: consultar, refazer a busca em uma parte dos dados, criar gráfico e editar. As consultas rodam em DuckDB, só de leitura e sem acesso à rede. Cada número da resposta é conferido com o que as ferramentas devolveram."
 metrics:
   - label: "Stack"
     value: "Next.js 16 + Django 5.2"
@@ -26,6 +26,7 @@ metrics:
   - label: "Deploy"
     value: "Cloud Run"
 learnings:
+  - "É mais seguro tirar os números das mãos da IA do que pedir que ela não erre"
+  - "Quem testa milhares de cruzamentos sempre acha coincidências. Sem descontar a quantidade de testes, ruído vira achado"
   - "Tarefa de IA demorada funciona melhor em fila: a tela continua respondendo e o pedido não esbarra no limite de tempo do Cloud Run"
-  - "No Next.js em modo standalone, as variáveis `NEXT_PUBLIC_*` entram no build. Configurar só no Cloud Run não basta"
 ---

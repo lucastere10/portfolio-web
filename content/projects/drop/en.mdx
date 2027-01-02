@@ -1,21 +1,21 @@
 ---
 name: "Drop"
 category: "AI data analysis"
-tagline: "Upload a spreadsheet and get analysis, charts and a chat to ask about the data."
-overview: "You upload a CSV, Excel or JSON file and Drop shows what is in it: empty fields, repeated rows, outliers and a quality grade. Then the AI writes a summary for whoever has to decide and answers questions in Portuguese. You can try it without an account."
+tagline: "Your spreadsheets become a report with charts, and personal data is masked before the upload."
+overview: "You drop CSV, Excel or JSON files. Drop masks the personal data in the browser, crosses the tables and delivers a report with a headline, 3 to 5 findings with charts, caveats and next steps. Then you can talk to the data and ask for changes to the report. It works without an account."
 highlights:
-  - "The language model picks which charts make sense, but it does not write the numbers. The server calculates the values from the file"
-  - "The quality grade and the first charts come from pandas, with no AI"
-  - "When a model is unavailable, the request moves on to the next one, between OpenAI and Gemini"
-  - "Each use of AI costs credits, and they come back on their own when the task fails"
+  - "The names Drop recognizes never leave the computer. The server refuses the upload if it still finds a CPF, CNPJ or email"
+  - "The AI picks the findings and writes, but types no numbers in the report: the code fills in the calculated value"
+  - "Statistics finds the patterns, with a test that rules out coincidences"
+  - "A public page shows what Drop finds, makes up and gets wrong"
 features:
-  - "Quality grade from S to F, based on empty fields, repetitions and outliers"
-  - "Summary and points of attention written by AI"
-  - "Chat about the data, which also creates charts"
-  - "Chart dashboard you can drag and resize"
-  - "Public link to share an analysis"
-  - "Trial without an account, with sample spreadsheets. The analysis expires in 24 hours"
-technicalNotes: "On upload, the Django API cleans the file, calculates the profile with pandas and returns the analysis right away. Whatever depends on AI becomes a task in Cloud Tasks, and the screen checks the progress until it is done. The model receives the profile of the data and a few sample rows, not the whole file. When it proposes a chart, the server checks that the columns exist before building it. Sign-in is by a link sent by email."
+  - "One-page report, with PDF and a link to share"
+  - "Seven kinds of finding, each with its own chart"
+  - "Chat that answers questions and changes the report"
+  - "The query behind each answer, in plain sight"
+  - "Warning when a compared month or year is incomplete"
+  - "Example ready to try, with no account"
+technicalNotes: "The browser reads and masks the files, and the Django API receives only the result. pandas looks for the findings, and a Cloud Tasks job asks the AI for the text. The chat is an agent with four tools: query, search again in one part of the data, create a chart and edit. Queries run in DuckDB, read-only and with no network access. Each number in the answer is checked against what the tools returned."
 metrics:
   - label: "Stack"
     value: "Next.js 16 + Django 5.2"
@@ -26,6 +26,7 @@ metrics:
   - label: "Deploy"
     value: "Cloud Run"
 learnings:
+  - "It is safer to take the numbers out of the AI's hands than to ask it not to get them wrong"
+  - "Test thousands of crossings and you always find coincidences. Without accounting for the number of tests, noise becomes a finding"
   - "Long AI tasks work better in a queue: the screen keeps responding and the request does not hit the Cloud Run time limit"
-  - "In Next.js standalone mode, `NEXT_PUBLIC_*` variables go in at build time. Setting them only on Cloud Run is not enough"
 ---

@@ -1,0 +1,31 @@
+---
+name: "Meu Canto"
+category: "AI home decor"
+tagline: "Take a photo of a room, say what you imagine and see how it could look."
+overview: "I made Meu Canto (\"my corner\") for my mother, who is always imagining the house some other way. She takes a photo of a room, says or writes what she wants and gets an image with the change. In the chat app she used before, one idea took days and the images got lost among the messages. Here each one stays in the room it belongs to."
+highlights:
+  - "Every adjustment also carries the original photo, so the room stays the same"
+  - "Photos are private and leave the phone without the metadata, such as the location of the house"
+  - "The image is created in the background: you can lock the phone and find it when you come back"
+  - "The same image is not charged twice, even if the queue delivers the request twice"
+features:
+  - "Written or dictated request, with the text showing up as you speak"
+  - "3 to 5 ideas for each photo, which can become a single image"
+  - "Four ready-made styles, and favorite ones saved"
+  - "Before and after, favorites and sharing"
+  - "Installs on the phone, with no app store"
+  - "Sign-in with a code, only for authorized people"
+technicalNotes: "It is a single project, in TanStack Start and React, with Bun on Cloud Run. The request is saved in PostgreSQL and goes to Cloud Tasks, which calls the app itself: there is no separate worker and no server running all the time. For dictation, the phone sends the sound straight to OpenAI, with a temporary key, and records a copy in case the connection fails. Each person has a monthly image limit."
+metrics:
+  - label: "Stack"
+    value: "TanStack Start + Bun"
+  - label: "Format"
+    value: "Installable web app"
+  - label: "AI"
+    value: "Image, chat and voice"
+  - label: "Deploy"
+    value: "Cloud Run"
+learnings:
+  - "Testing the models with real photos changed the choice: the cheapest one did not always bring ideas that could become an image"
+  - "Two images per request looked better on paper. In use, a single one worked better"
+---
