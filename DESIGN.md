@@ -10,7 +10,7 @@ Marinho e carmim conduzem a página, e cada linha do mapa tem a sua cor. O site 
 
 - **Marinho** (`--foreground`, `--primary`): texto, estações, botões, faixa final. No tema escuro o fundo vira azul-noite.
 - **Carmim** (`--brand`): a cor de destaque fora das linhas, como sublinhado de link e item atual. É também a cor da linha de agentes.
-- **Cor de linha**: agentes em carmim, pagamentos em azul, produtos em ocre, dados e visão em verde-petróleo, backend e nuvem em ameixa. A cor diz a que linha a coisa pertence e nunca decora.
+- **Cor de linha**: agentes em carmim, pagamentos em azul, projetos pessoais em ocre, dados e visão em verde-petróleo, backend e nuvem em ameixa. A cor diz a que linha a coisa pertence e nunca decora.
 - Para colorir um trecho, use `data-line="payments"` no elemento de fora: `--line`, `--route` e `--brand` mudam para tudo que está dentro. Não escreva a cor no componente.
 - **Cor é a linha, largura é o movimento.** Linha parada é fina, trecho percorrido é largo, na mesma cor. Não use transparência para apagar uma linha: ela fica com tom pastel. A única hora em que uma linha perde a cor é no percurso do diagrama, e ali ela fica cinza (`--track-ahead`).
 - Fora do mapa, a cor sempre vem com o nome da linha por perto (`LineMark`), porque sozinha ela não explica nada.
@@ -26,7 +26,7 @@ Marinho e carmim conduzem a página, e cada linha do mapa tem a sua cor. O site 
 
 ## Linhas e estações
 
-- Cada linha da home tem traçado próprio: sai da busca, vira e termina em lugares diferentes, e acaba na última estação. Só a de produtos segue para fora da tela, porque continua na seção "Produtos no ar". Os traçados e o lugar de cada estação ficam em `src/components/route-map/geometry.ts`.
+- Cada linha da home tem traçado próprio: sai da busca, vira e termina em lugares diferentes, e acaba na última estação. Só a de projetos pessoais segue para fora da tela, porque continua na seção "Meus projetos". No código ela se chama `products`. Os traçados e o lugar de cada estação ficam em `src/components/route-map/geometry.ts`.
 - Linha só vira a 45 graus. Estação é círculo; peça que atende vários caminhos é cápsula.
 - Linha tracejada é assíncrono (fila, agenda, polling). A seta mostra o sentido; linha sem seta é ida e volta.
 - Cada diagrama tem **uma** estação cheia: a decisão de arquitetura mais importante. A placa explica essa peça com o mapa parado. Durante o percurso ela fica só no contorno, para não disputar atenção com o passo atual.
@@ -49,7 +49,7 @@ Marinho e carmim conduzem a página, e cada linha do mapa tem a sua cor. O site 
 
 ### Onde ficam os dados
 
-- Mapa da home: ordem das estações em `content/pages/home/map.json`, nome das linhas no MDX da home, nome curto da estação em `shortName` de cada conteúdo. Todo case, projeto e lab precisa ter uma estação.
+- Mapa da home: ordem das estações em `content/pages/home/map.json`, nome das linhas no MDX da home, nome curto da estação em `shortName` de cada conteúdo. Todo case, projeto e lab precisa ter uma estação. Cabem cinco por linha, e seis na de projetos pessoais (`maxStops` em `src/content/route-map.ts`).
 - Diagrama de cada sistema: estrutura no `meta.json`, palavras no MDX de cada idioma.
 - `pnpm validate:locales` acusa quando qualquer um dos dois diverge do conteúdo.
 
@@ -89,7 +89,7 @@ O mapa mostra a arquitetura real do agente deste site (servidor, agente ADK, bus
 - Listas são paradas de uma linha, e cases, labs e projetos se agrupam pelas linhas do mapa, com os mesmos nomes.
 - Na home, os cases ficam em um explorador: todas as estações à esquerda, com o nome curto do mapa, e o diagrama da escolhida ao lado. No celular a estação abre no lugar.
 - Cartão só quando o conteúdo é um objeto de verdade.
-- Print de produto é apoio, não capa: cerca de um quarto da largura nas listas.
+- Print de projeto é apoio, não capa: pequeno nas listas. Em Projetos ele acompanha a altura da janela, para os sete caberem em uma tela.
 - Seção começa direto no título. A home termina na faixa marinho do contato, junto do rodapé.
 
 ## Movimento
@@ -97,7 +97,7 @@ O mapa mostra a arquitetura real do agente deste site (servidor, agente ADK, bus
 Uma ideia só: **a linha se constrói, e cada coisa aparece quando ela chega**. Nada de fade igual em toda seção.
 
 - **Abertura**: uma sequência só, da esquerda para a direita. O título sobe palavra por palavra de trás da própria linha, e os dois pontos finais chegam por último, acesos como estações. As cinco linhas da legenda se desenham uma depois da outra. O campo de pergunta se desenha, e dele sai a linha que constrói o mapa: cada linha no seu tempo, cada estação quando a linha passa por ela. No fim, o trem leva a rota até o case principal. Todos os tempos ficam em `src/components/route-map/build.ts`.
-- **Seções da home**, cada uma do seu jeito: a lista de cases desce estação por estação e o diagrama se desenha; a linha de produtos cruza a tela e abre cada capa; os labs se estendem da esquerda para a direita; a foto se revela de cima para baixo; a linha do contato chega da borda e puxa o título.
+- **Seções da home**, cada uma do seu jeito: a lista de cases desce estação por estação e o diagrama se desenha; a linha de projetos cruza a tela e abre cada capa; os labs se estendem da esquerda para a direita; a foto se revela de cima para baixo; a linha do contato chega da borda e puxa o título.
 - **Listas e diagramas** seguem a mesma regra em todas as páginas. Trocar de case redesenha o diagrama. O passo a passo só começa depois do desenho.
 - **Saída**: a tela que está sendo deixada some com a rolagem e volta com ela. O efeito só fica ligado durante a rolagem, porque ligado o tempo todo tira a nitidez do texto no Windows.
 - Para animar algo novo, use as classes `m-` de `globals.css` (`m-draw`, `m-arrive`, `m-wipe`, `m-grow-x`, `m-rise`, `m-each`...) com `when()` de `src/lib/motion.ts`. Elas só tocam dentro de `[data-enter]`: a primeira tela de cada página traz esse atributo do servidor, e `ScreenMotion` põe nas outras quando elas aparecem.
