@@ -24,6 +24,8 @@
       "stops": [
         "projects/passanota",
         "projects/drop",
+        "projects/pocket",
+        "projects/meu-canto",
         "projects/astra",
         "projects/quark"
       ]

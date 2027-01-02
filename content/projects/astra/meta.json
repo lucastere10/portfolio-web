@@ -19,7 +19,7 @@
   ],
   "status": "live",
   "featured": true,
-  "order": 4,
+  "order": 6,
   "links": {
     "demo": "https://astra.caldasdev.com.br",
     "github": "https://github.com/lucastere10/astra-monorepo"

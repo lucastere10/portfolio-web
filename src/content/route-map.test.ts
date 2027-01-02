@@ -34,6 +34,29 @@ describe("route map", () => {
     ]);
   });
 
+  it("refuses more stations than a line has room for", () => {
+    const withStops = (id: string, count: number) => ({
+      ...map,
+      lines: map.lines.map((line) =>
+        line.id === id
+          ? {
+              ...line,
+              stops: Array.from({ length: count }, (_, i) => `labs/${i}`),
+            }
+          : line,
+      ),
+    });
+    expect(routeMapSchema.safeParse(withStops("products", 6)).success).toBe(
+      true,
+    );
+    expect(routeMapSchema.safeParse(withStops("products", 7)).success).toBe(
+      false,
+    );
+    expect(routeMapSchema.safeParse(withStops("payments", 6)).success).toBe(
+      false,
+    );
+  });
+
   it("reports repeated stations, lost start and unnamed lines", () => {
     const broken = {
       start: "work/x",

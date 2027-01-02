@@ -1,0 +1,31 @@
+---
+name: "Meu Canto"
+category: "Decoração com IA"
+tagline: "Fotografe um cômodo, conte o que imagina e veja como ele pode ficar."
+overview: "Fiz o Meu Canto para a minha mãe, que vive imaginando a casa de outro jeito. Ela fotografa um cômodo, fala ou escreve o que quer e recebe a imagem com a mudança. No aplicativo de conversa que ela usava, uma ideia levava dias e as imagens se perdiam nas mensagens. Aqui cada uma fica no cômodo a que pertence."
+highlights:
+  - "Todo ajuste leva também a foto original, para o cômodo continuar o mesmo"
+  - "As fotos são privadas e saem do celular sem os metadados, como a localização da casa"
+  - "A imagem é criada em segundo plano: dá para bloquear o celular e achar o resultado na volta"
+  - "A mesma imagem não é cobrada em dobro, mesmo que a fila entregue o pedido duas vezes"
+features:
+  - "Pedido escrito ou ditado, com o texto aparecendo durante a fala"
+  - "De 3 a 5 ideias para cada foto, que podem virar uma imagem só"
+  - "Quatro estilos prontos e os preferidos guardados"
+  - "Antes e depois, favoritas e compartilhamento"
+  - "Instalação no celular, sem loja"
+  - "Entrada por código, só para autorizados"
+technicalNotes: "É um projeto só, em TanStack Start e React, com Bun no Cloud Run. O pedido é gravado no PostgreSQL e vai para o Cloud Tasks, que chama o próprio app: não há worker separado nem servidor ligado o tempo todo. No ditado, o celular manda o som direto para a OpenAI, com uma chave temporária, e grava uma cópia para o caso de a conexão falhar. Cada pessoa tem um limite de imagens por mês."
+metrics:
+  - label: "Stack"
+    value: "TanStack Start + Bun"
+  - label: "Formato"
+    value: "App web instalável"
+  - label: "IA"
+    value: "Imagem, conversa e voz"
+  - label: "Deploy"
+    value: "Cloud Run"
+learnings:
+  - "Testar os modelos com fotos reais mudou a escolha: o mais barato nem sempre trazia ideias que dessem para virar imagem"
+  - "Duas imagens por pedido pareciam melhor no papel. No uso, uma só funcionou melhor"
+---
