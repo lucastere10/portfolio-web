@@ -10,7 +10,7 @@ import { SectionHeading } from "./section-heading";
 /** How long the line takes to cross the screen, in seconds. */
 const CROSSING = 1.2;
 
-/** The products as four stops of one line that crosses the whole screen. */
+/** The personal projects as stops of one line that crosses the whole screen. */
 export async function ProductsSection({
   content,
   products,
@@ -45,7 +45,7 @@ export async function ProductsSection({
             style={when(0, CROSSING)}
             className="m-grow-x absolute left-1/2 top-[0.65625rem] hidden h-[0.3125rem] w-screen -translate-x-1/2 bg-line xl:block"
           />
-          <ul className="relative grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4 xl:gap-x-10">
+          <ul className="relative grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-8 xl:grid-cols-6 xl:gap-x-7">
             {products.map((product, i) => (
               <li
                 key={product.slug}
@@ -68,7 +68,7 @@ export async function ProductsSection({
                   <ProjectCover
                     project={product}
                     decorative
-                    sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+                    sizes="(min-width: 1280px) 15vw, (min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
                   />
                 </Link>
                 <h3 className="title-3 m-rise mt-4">{product.name}</h3>
@@ -76,7 +76,7 @@ export async function ProductsSection({
                 <p className="m-rise mt-1.5 max-w-[44ch] text-muted-foreground">
                   {product.tagline}
                 </p>
-                <p className="m-rise mt-3 flex flex-wrap gap-x-6 gap-y-2 xl:mt-auto xl:pt-3">
+                <p className="m-rise mt-3 flex flex-wrap gap-x-6 gap-y-2 xl:mt-auto xl:flex-col xl:items-start xl:pt-4">
                   {product.links.demo ? (
                     <a
                       href={product.links.demo}

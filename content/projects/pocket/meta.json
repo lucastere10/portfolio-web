@@ -1,0 +1,27 @@
+{
+  "slug": "pocket",
+  "domain": "AI Agents / Presales",
+  "stack": [
+    "Next.js 16",
+    "React 19",
+    "TypeScript",
+    "Tailwind CSS 4",
+    "shadcn/ui",
+    "FastAPI",
+    "Python 3.13",
+    "Google ADK",
+    "OpenAI",
+    "Gemini",
+    "PostgreSQL",
+    "Resend",
+    "Cloud Tasks",
+    "Cloud Run"
+  ],
+  "status": "live",
+  "featured": true,
+  "order": 4,
+  "links": {
+    "demo": "https://pocket.caldasdev.com.br/"
+  },
+  "cover": "/projects/pocket/cover.webp"
+}

@@ -15,7 +15,7 @@
   ],
   "status": "live",
   "featured": true,
-  "order": 5,
+  "order": 7,
   "links": {
     "demo": "https://quark.caldasdev.com.br/",
     "github": "https://github.com/lucastere10/quark-web"

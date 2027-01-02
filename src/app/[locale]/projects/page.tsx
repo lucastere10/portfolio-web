@@ -44,7 +44,9 @@ export default async function ProjectsPage({ params }: Props) {
   return (
     <div data-screen data-enter="play" className="screen screen-last page">
       <PageHeader title={t("title")} intro={t("intro")} />
-      <ul className="mt-6">
+      {/* On a computer the covers follow the height of the window, so that the
+          whole list fits in one screen. */}
+      <ul className="mt-6 [--cover:clamp(5rem,13svh,9rem)] low:mt-4">
         {projects.map((project, i) => (
           <li
             key={project.slug}
@@ -58,7 +60,7 @@ export default async function ProjectsPage({ params }: Props) {
               last={lines[i] !== lines[i + 1]}
               order={i}
             />
-            <div className="m-rise grid gap-x-10 gap-y-2 py-2.5 pl-11 md:grid-cols-[14rem_minmax(0,1fr)_9rem] md:items-center xl:grid-cols-[16rem_minmax(0,1fr)_auto_9rem]">
+            <div className="m-rise grid gap-x-10 gap-y-2 py-2.5 pl-11 md:grid-cols-[14rem_minmax(0,1fr)_9rem] md:items-center xl:grid-cols-[16rem_minmax(0,1fr)_auto_var(--cover)] xl:py-[0.6svh]">
               <div>
                 <h2 className="title-2 !text-[1.375rem]">
                   <Link

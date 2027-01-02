@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LINE_IDS, maxStops } from "../../content/route-map";
 import {
   leadLength,
   leadPath,
@@ -28,8 +29,8 @@ const expectOnlyMapTurns = (points: Point[]) =>
 
 describe("route map geometry", () => {
   it("keeps every stop inside the map and apart from its neighbours", () => {
-    for (let line = 0; line < 5; line++) {
-      for (let count = 1; count <= 5; count++) {
+    for (const [line, id] of LINE_IDS.entries()) {
+      for (let count = 1; count <= maxStops(id); count++) {
         const stops = placeStops(line, count);
         expect(stops).toHaveLength(count);
         stops.forEach((stop, i) => {
@@ -46,8 +47,8 @@ describe("route map geometry", () => {
   });
 
   it("ends every trip at its stop, turning only at 45 degrees", () => {
-    for (let line = 0; line < 5; line++) {
-      for (const stop of placeStops(line, 5)) {
+    for (const [line, id] of LINE_IDS.entries()) {
+      for (const stop of placeStops(line, maxStops(id))) {
         const points = pointsOf(tripPath({ x: -70, y: -330 }, line, stop));
         const end = points.at(-1)!;
         expect(end.x).toBeCloseTo(stop.x);

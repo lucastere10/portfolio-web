@@ -1,0 +1,31 @@
+---
+name: "Pocket"
+category: "AI for presales"
+tagline: "From the client meeting to the proposal: AI prepares it in five steps, and a person reviews and decides."
+overview: "Salespeople leave a meeting with a brief, a transcript or loose notes. Pocket reads that material and prepares the scope, the architecture, the backlog, the estimate in hours and the proposal. A person reviews the text, marks it as ready and downloads the document."
+highlights:
+  - "Five agents in a fixed sequence, with Google ADK. No model decides the next step"
+  - "Each step is validated and saved right away. If one fails, the run continues from it"
+  - "The AI never marks the proposal as ready, and its original text is kept"
+  - "When a model fails, the request moves on to the next one, from OpenAI to Gemini"
+features:
+  - "Context in PDF, Word, Excel, text or meeting transcript"
+  - "Progress of each step, with what it produced"
+  - "Email when it ends, for anyone who left the page"
+  - "Gaps in the context pointed out in the scope"
+  - "Estimate in hours, with a range and assumptions"
+  - "Editable proposal, as PDF or Markdown"
+technicalNotes: "The Next.js web app only talks to the FastAPI service, which holds the state. The request becomes a Cloud Tasks job, and a separate worker runs the sequence. The text of the files is extracted by code, without AI, and the agents are instructed to treat it as data, never as orders. The rules for architecture, estimates and commercial writing live in versioned files. Each model call records its time and cost."
+metrics:
+  - label: "Stack"
+    value: "Next.js 16 + FastAPI"
+  - label: "Agents"
+    value: "5, in sequence"
+  - label: "AI"
+    value: "OpenAI + Gemini"
+  - label: "Deploy"
+    value: "Cloud Run"
+learnings:
+  - "When the order of the steps is known, a fixed sequence is easier to test and to resume than an agent that coordinates the others"
+  - "In a long wait, showing what each step is doing matters as much as making it shorter"
+---

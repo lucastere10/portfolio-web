@@ -1,0 +1,26 @@
+{
+  "slug": "meu-canto",
+  "domain": "Generative AI / Decor",
+  "stack": [
+    "TanStack Start",
+    "React 19",
+    "TypeScript",
+    "Tailwind CSS 4",
+    "Bun",
+    "Better Auth",
+    "Drizzle",
+    "PostgreSQL",
+    "OpenAI",
+    "Resend",
+    "Cloud Tasks",
+    "Cloud Run"
+  ],
+  "status": "live",
+  "featured": true,
+  "order": 5,
+  "links": {
+    "demo": "https://meucanto.caldasdev.com.br/",
+    "github": "https://github.com/lucastere10/meu-canto"
+  },
+  "cover": "/projects/meu-canto/cover.webp"
+}
